@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2D Room Layout Planner — 4.23 × 3.94 m + Niche</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eceae4;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    #roomCanvas {
+      touch-action: none;
+      display: block;
+    }
+    input[type="range"] {
+      accent-color: #1e293b;
+    }
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); border-color: #2563eb; }
+      100% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); border-color: #e2e8f0; }
+    }
+    .card-highlight {
+      animation: cardPulse 1.15s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- SLIM TOP NAVIGATION BAR (~48px) WITH 3-TAB SWITCHER                     -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 h-12 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm flex items-center px-2.5 sm:px-4">
+    <div class="w-full max-w-[1680px] mx-auto flex items-center justify-between gap-2">
+      <!-- Compact Brand Mark (Desktop) -->
+      <div class="hidden md:flex items-center gap-2 shrink-0">
+        <div class="w-7 h-7 rounded-lg bg-slate-900 text-amber-50 flex items-center justify-center shadow-inner">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7M3 7l9-4 9 4M3 7h18M9 19v-6h6v6" />
+          </svg>
+        </div>
+        <span class="text-xs font-bold text-slate-800 tracking-tight">Room Planner</span>
+      </div>
+
+      <!-- Centered 3-Tab Switcher -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90 w-full md:w-auto justify-center" aria-label="Main Tabs">
+        <button id="navTabPlanner" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 12h16M12 4v16" /></svg>
+          <span>Room Planner</span>
+        </button>
+        <button id="navTabCsv" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <span>CSV Editor</span>
+          <span id="navCsvCount" class="px-1.5 py-0.2 rounded-full bg-slate-200/90 text-slate-700 font-mono-tech text-[10px]">8</span>
+        </button>
+        <button id="navTabSettings" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Compact Room Dimension Readout (Desktop) -->
+      <div class="hidden md:flex items-center text-[11px] font-mono-tech text-slate-500 shrink-0">
+        4.23 × 3.94 m + Niche
+      </div>
+    </div>
+  </header>
+
+  <!-- Hidden Shared CSV File Input -->
+  <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+
+  <!-- ======================================================================= -->
+  <!-- TAB 1: ULTRA-CLEAN ROOM PLANNER (SCHEME DIRECTLY BELOW TAB SWITCHER)    -->
+  <!-- ======================================================================= -->
+  <main id="viewRoomPlanner" class="w-full p-1.5 sm:p-2 flex-1">
+    <div id="canvasContainer" class="relative w-full h-[calc(100vh-56px)] min-h-[500px] bg-[#f4f2ec] rounded-2xl border border-slate-300/90 shadow-md overflow-hidden select-none">
+      <canvas id="roomCanvas" class="w-full h-full"></canvas>
+
+      <!-- Top-Left Subtle Room Area & Live Status Pill -->
+      <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none max-w-[calc(100%-24px)]">
+        <button id="statusPillBtn" type="button" class="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/92 backdrop-blur-md text-slate-700 border border-slate-200/90 shadow-sm hover:bg-white transition" title="Click for layout status details">
+          <span class="font-mono-tech text-slate-500">≈ 17.3 m²</span>
+          <span class="w-px h-3 bg-slate-200"></span>
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="statusText" class="text-emerald-700">Clear</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Left Contextual Pill (ONLY visible when an item is selected) -->
+      <div id="selectedContextPill" class="hidden absolute bottom-3 left-3 z-10 max-w-[calc(100%-24px)] sm:max-w-[52%] flex flex-wrap items-center gap-1.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200/90 shadow-md">
+        <span id="ctxColorDot" class="w-2.5 h-2.5 rounded-full border border-slate-400 shrink-0"></span>
+        <span id="ctxItemLabel" class="text-xs font-semibold text-slate-800 truncate max-w-[180px] sm:max-w-[260px]">Item · 100×60 cm</span>
+        <button id="ctxFlipChaiseBtn" type="button" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+          Flip Chaise
+        </button>
+        <button id="ctxEditBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 hover:bg-slate-700 text-white transition">
+          Edit
+        </button>
+      </div>
+
+      <!-- Bottom-Right Floating Zoom Control Bar -->
+      <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200/90 shadow-md">
+        <button id="btnZoomOut" type="button" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center transition" title="Zoom out">−</button>
+        <input id="zoomSlider" type="range" min="50" max="250" step="5" value="100" class="w-20 sm:w-28 h-1.5 bg-slate-200 rounded-lg cursor-pointer" title="Zoom schematic (50%–250%)" />
+        <button id="btnZoomIn" type="button" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center transition" title="Zoom in">+</button>
+        <span id="zoomReadout" class="text-[11px] font-mono-tech font-semibold text-slate-700 w-9 text-right">100%</span>
+        <div class="h-4 w-px bg-slate-200"></div>
+        <button id="btnZoomFit" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold transition" title="Reset zoom & center room">Fit</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 2: MOBILE-FRIENDLY CSV EDITOR                                       -->
+  <!-- ======================================================================= -->
+  <section id="viewCsvEditor" class="hidden w-full px-3 sm:px-5 py-4 flex-1">
+    <div class="max-w-[1400px] mx-auto space-y-4">
+
+      <!-- Top Action Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">CSV Element Editor</h2>
+            <p class="text-[11px] text-slate-500">Live two-way sync with the 2D Room Planner schematic.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button id="csvBtnAddTop" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-700 text-white shadow-sm transition">
+              + Add Element
+            </button>
+            <button id="csvBtnSave" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              Save CSV
+            </button>
+            <button id="csvBtnLoad" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+              Load CSV
+            </button>
+            <button id="csvBtnToggleRaw" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+              Raw CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Mode & Count -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-600">
+            Total Elements: <span id="csvEditorCount" class="font-mono-tech text-slate-900">8</span>
+          </span>
+          <div class="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="text-[11px] font-semibold text-slate-500">Load Mode:</span>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="radio" name="csvImportMode" value="replace" checked class="accent-slate-900" />
+              <span>Replace All</span>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="radio" name="csvImportMode" value="append" class="accent-slate-900" />
+              <span>Append</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Collapsible Raw CSV Panel -->
+        <div id="rawCsvPanel" class="hidden pt-2 border-t border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Raw CSV (RFC 4180)</span>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyRawCsv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+                Copy CSV
+              </button>
+              <button id="btnApplyRawCsv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                Apply Pasted CSV
+              </button>
+            </div>
+          </div>
+          <textarea id="rawCsvTextarea" rows="7" spellcheck="false" class="w-full text-[11px] font-mono-tech bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400"></textarea>
+        </div>
+      </div>
+
+      <!-- Mobile-Friendly Card Grid (1 col mobile/tablet, 2 cols wide desktop) -->
+      <div id="csvCardsGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5"></div>
+
+      <!-- Bottom Add Button -->
+      <div class="flex justify-center pt-1 pb-6">
+        <button id="csvBtnAddBottom" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-700 text-white shadow-md transition">
+          + Add Element
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 3: SETTINGS (ALL TOOLS, LAYERS, OVERLAYS, PRESETS & EXPORTS)        -->
+  <!-- ======================================================================= -->
+  <section id="viewSettings" class="hidden w-full px-3 sm:px-5 py-4 flex-1">
+    <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-start pb-6">
+
+      <!-- CARD 1: SNAPPING & GUIDES -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">1. Snapping &amp; Guides</h2>
+          <p class="text-[11px] text-slate-500">Control precision alignment and visual blueprint helpers.</p>
+        </div>
+        <div class="space-y-2.5">
+          <!-- Grid Snap Segmented Control -->
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold text-slate-700">Grid Snap</span>
+            <div class="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
+              <button data-grid-snap="0" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Off</button>
+              <button data-grid-snap="5" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">5 cm</button>
+              <button data-grid-snap="10" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">10 cm</button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Wall Snap</div>
+              <div class="text-[11px] text-slate-500">Magnetically snap edges to all L-shaped room walls</div>
+            </div>
+            <input id="setWallSnap" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Live Wall Distance Guides</div>
+              <div class="text-[11px] text-slate-500">Show cm distances from selected item to nearest walls</div>
+            </div>
+            <input id="setWallGuides" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Show Grid, Dimensions &amp; Scale Bar</div>
+              <div class="text-[11px] text-slate-500">Display 10/50 cm grid, exterior CAD dimensions &amp; 1.00 m bar</div>
+            </div>
+            <input id="setGridAndScale" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- CARD 2: OVERLAP & COLLISION RULES -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">2. Overlap &amp; Collision Rules</h2>
+          <p class="text-[11px] text-slate-500">Configure how overlapping furniture and obstacles are flagged.</p>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Overlap Mode</div>
+              <div class="text-[11px] text-slate-500">Highlight collisions in red/amber or allow free placement</div>
+            </div>
+            <div class="inline-flex bg-white p-0.5 rounded-lg border border-slate-200 shrink-0">
+              <button data-overlap-mode="warn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Warn</button>
+              <button data-overlap-mode="allow" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Allow</button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Cross-Layer Collision Check</div>
+              <div class="text-[11px] text-slate-500">Keep off so Floor &amp; Rugs or Decor overlap Furniture naturally</div>
+            </div>
+            <input id="setCrossLayer" type="checkbox" class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- CARD 3: ROOM OVERLAYS & ARCHITECTURE -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">3. Room Overlays &amp; Architecture</h2>
+          <p class="text-[11px] text-slate-500">Toggle door hinge side and architectural clearance arcs.</p>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold text-slate-700">Door Hinge Side (100 cm Door)</span>
+            <div class="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
+              <button data-door-hinge="left" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Left</button>
+              <button data-door-hinge="right" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Right</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">Door Swing (100 cm)</span>
+              <input id="setShowDoorSwing" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">Window Swings (2× 73 cm)</span>
+              <input id="setShowWinSwings" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">Cupboard Doors (98 cm)</span>
+              <input id="setShowCupboardDoors" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">Closet &amp; Drawer Clearances</span>
+              <input id="setShowFurnClearances" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4: LAYERS MANAGER -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">4. Layers Manager (<span id="layerCountBadge">4</span>)</h2>
+            <p class="text-[11px] text-slate-500">Top-to-bottom Z-order stacking, opacity, visibility &amp; locks.</p>
+          </div>
+        </div>
+        <form id="newLayerForm" class="flex items-center gap-2">
+          <input id="newLayerName" type="text" placeholder="New layer name (e.g. Lighting)" class="flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          <button type="submit" class="px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-700 rounded-xl transition shrink-0">+ New Layer</button>
+        </form>
+        <div id="layersList" class="space-y-2 max-h-[320px] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- CARD 5: ADD CUSTOM SHAPE & QUICK PRESETS -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">5. Add Custom Shape &amp; Quick Presets</h2>
+          <p class="text-[11px] text-slate-500">Create any of the 6 geometric shapes or drop in 1-click presets.</p>
+        </div>
+
+        <form id="addShapeForm" class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Name</label>
+              <input id="addName" type="text" required placeholder="e.g. Side Table" class="w-full text-xs px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Shape</label>
+              <select id="addShape" class="w-full text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg">
+                <option value="rect">Rectangle</option>
+                <option value="roundedRect">Rounded Rect</option>
+                <option value="circle">Circle / Ellipse</option>
+                <option value="lshape">L-Shape</option>
+                <option value="triangle">Triangle / Corner</option>
+                <option value="semicircle">Semicircle / D-Shape</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Width (cm)</label>
+              <input id="addW" type="number" min="5" max="400" value="80" required class="w-full text-xs font-mono-tech px-2 py-1.5 bg-white border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Depth (cm)</label>
+              <input id="addD" type="number" min="5" max="400" value="60" required class="w-full text-xs font-mono-tech px-2 py-1.5 bg-white border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Color</label>
+              <input id="addColor" type="color" value="#dbeafe" class="w-full h-[32px] p-0.5 bg-white border border-slate-200 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 items-end">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Layer</label>
+              <select id="addLayer" class="w-full text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"></select>
+            </div>
+            <button type="submit" class="py-1.5 px-3 text-xs font-bold text-white bg-slate-900 hover:bg-slate-700 rounded-lg shadow-sm transition">
+              + Add to Room
+            </button>
+          </div>
+        </form>
+
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">8 One-Click Quick Presets</div>
+          <div id="quickPresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- CARD 6: LAYOUTS & EXPORT -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">6. Layouts &amp; Export</h2>
+          <p class="text-[11px] text-slate-500">Save up to 3 layouts locally, reset defaults, or export a high-res PNG.</p>
+        </div>
+
+        <div id="layoutSlots" class="space-y-2"></div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <button id="btnExportPNG" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-700 shadow-sm transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            <span>Export High-Res PNG</span>
+          </button>
+          <button id="btnResetLayout" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+            Reset Default Layout
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 max-w-[92vw] text-center">
+    Notification
+  </div>
+
+  <script>
+    /**
+     * 2D Architectural Schematic Room Layout Planner
+     * - 3 Top-Level Tabs: Room Planner (ultra-clean full-height canvas), CSV Editor (mobile cards), Settings.
+     * - On-Object Controls: Rotate Handle (15° snap / 1° Shift), ↺ (-90°), ↻ (+90°), and 🔓/🔒 Lock toggle.
+     * - Exact L-shaped room: 423 × 394 cm + 138 × 46 cm bottom-left door niche (≈ 17.3 m²).
+     * - 6 geometric shapes with exact rotated hit-testing and SAT collision detection.
+     *
+     * Code map:
+     *   1. Constants            6. Viewport (zoom + pan)      11. CSV editor tab
+     *   2. Defaults & presets   7. Canvas rendering           12. Settings tab
+     *   3. State & utilities    8. Pointer & keyboard input   13. Event bindings
+     *   4. Layers & stacking    9. On-canvas overlays         14. Initialization
+     *   5. Geometry & collision 10. Tab navigation
+     */
+
+    // =========================================================================
+    // 1. CONSTANTS
+    // =========================================================================
+
+    // Exact room geometry (1:1 cm scale)
+    const ROOM = {
+      width: 423,
+      mainHeight: 394,
+      nicheWidth: 138,
+      nicheDepth: 46,
+      totalHeight: 440,
+      wallThickness: 14,
+
+      cupboard: { x: 10, y: 0, w: 98, d: 6, doorRadius: 49, label: 'Cupboard 98 cm' },
+      outlets: { x: 110, y: 0, w: 25, label: '3x outlets' },
+      window: {
+        x: 123,
+        w: 165,
+        nicheDepth: 20,
+        sillDepth: 6,
+        paneWidth: 73,
+        leftPaneX: 132.5,
+        rightPaneX: 205.5
+      },
+      radiator: { x: 138, y: 0, w: 135, h: 18, label: 'Heating 135 cm' },
+      door: { w: 100, y: 440 }
+    };
+
+    // Workspace padding around the room (cm) on screen and in the PNG export
+    const PAD = { top: 106, right: 125, bottom: 92, left: 120 };
+    const EXPORT_PAD = { top: 106, right: 76, bottom: 92, left: 96 };
+    const EXPORT_SCALE = 3;
+    const WORKSPACE_MARGIN = 80;
+
+    // Interaction tuning
+    const ZOOM_MIN = 0.5;
+    const ZOOM_MAX = 2.5;
+    const ZOOM_BUTTON_STEP = 0.15;
+    const ZOOM_WHEEL_STEP = 0.1;
+    const ROTATE_SNAP_DEG = 15;
+    const WALL_SNAP_THRESHOLD = 8;
+    const SWING_INSET = 0.8; // swing sectors are shrunk slightly so flush items don't warn
+    const CONTROL_STEM_PX = 34;
+    const CONTROL_SPACING_PX = 34;
+    const CONTROL_HIT_RADIUS_PX = 20;
+    const TOAST_DURATION_MS = 2600;
+
+    // Item size limits (cm)
+    const MIN_ITEM_SIZE = 5;
+    const MAX_ITEM_SIZE = 420;
+    const MIN_LSHAPE_PART = 10;
+
+    // Persistence & CSV
+    const STORAGE_KEY_PREFIX = 'room_planner_v6_slot_';
+    const LAYOUT_SLOT_COUNT = 3;
+    const CSV_HEADERS = [
+      'id', 'name', 'shape', 'w', 'd', 'x', 'y', 'rot', 'color',
+      'layerId', 'zIndex', 'allowOverlap', 'visible', 'locked',
+      'chaiseSide', 'mainD', 'chaiseW', 'presetType'
+    ];
+
+    const SHAPE_OPTIONS = [
+      ['rect', 'Rectangle'],
+      ['roundedRect', 'Rounded Rect'],
+      ['circle', 'Circle / Ellipse'],
+      ['lshape', 'L-Shape'],
+      ['triangle', 'Triangle / Corner'],
+      ['semicircle', 'Semicircle / D-Shape']
+    ];
+    const VALID_SHAPES = new Set(SHAPE_OPTIONS.map(([value]) => value));
+
+    const FONT_SANS = 'Inter, sans-serif';
+    const FONT_MONO = '"JetBrains Mono", monospace';
+
+    // =========================================================================
+    // 2. DEFAULT LAYERS, 8 PRELOADED FURNITURE ITEMS & 8 QUICK PRESETS
+    // =========================================================================
+    function createLayer(id, name, overrides = {}) {
+      return { id, name, visible: true, locked: false, opacity: 1, style: 'normal', builtIn: false, ...overrides };
+    }
+
+    function createDefaultLayers() {
+      return [
+        createLayer('wall', 'Wall & Overhead', { style: 'dashed', builtIn: true }),
+        createLayer('decor', 'Decor & Tabletop', { builtIn: true }),
+        createLayer('furniture', 'Furniture', { builtIn: true }),
+        createLayer('floor', 'Floor & Rugs', { opacity: 0.9, style: 'rug', builtIn: true })
+      ];
+    }
+
+    // Every item carries the full set of fields (in CSV column order).
+    const ITEM_DEFAULTS = {
+      id: '',
+      name: '',
+      shape: 'rect',
+      w: 80,
+      d: 60,
+      x: 0,
+      y: 0,
+      rot: 0,
+      color: '#dbeafe',
+      layerId: 'furniture',
+      zIndex: 1,
+      allowOverlap: false,
+      visible: true,
+      locked: false,
+      chaiseSide: 'left',
+      mainD: 0,
+      chaiseW: 0,
+      presetType: 'custom'
+    };
+
+    function createItem(props) {
+      return { ...ITEM_DEFAULTS, ...props };
+    }
+
+    function makeElementId(randomRange = 1000) {
+      return 'el_' + Date.now() + '_' + Math.floor(Math.random() * randomRange);
+    }
+
+    const DEFAULT_ITEM_SPECS = [
+      { id: 'bed', name: 'Bed', w: 140, d: 210, x: 353, y: 105, color: '#e2e8f0', mainD: 105, chaiseW: 70, presetType: 'bed' },
+      { id: 'sofa', name: 'LINANÄS Sofa', shape: 'lshape', w: 197, d: 145, x: 324.5, y: 321.5, rot: 180, color: '#cbd5e1', mainD: 80.5, chaiseW: 70, presetType: 'sofa' },
+      { id: 'table', name: 'Table', w: 160, d: 80, x: 138, y: 166, rot: 90, color: '#f5efe6', mainD: 40, chaiseW: 60, presetType: 'table' },
+      { id: 'closet', name: 'RAKKESTAD Closet', w: 117.3, d: 55, x: 27.5, y: 268, rot: 270, color: '#e7e5e4', mainD: 27.5, chaiseW: 50, presetType: 'closet' },
+      { id: 'commode1', name: 'Commode 1', w: 62, d: 30, x: 15, y: 90, rot: 270, color: '#f1f5f9', mainD: 15, chaiseW: 30, presetType: 'commode' },
+      { id: 'commode2', name: 'Commode 2', w: 62, d: 30, x: 15, y: 156, rot: 270, color: '#f1f5f9', mainD: 15, chaiseW: 30, presetType: 'commode' },
+      { id: 'commode3', name: 'Commode 3', w: 62, d: 30, x: 180, y: 379, rot: 180, color: '#f1f5f9', mainD: 15, chaiseW: 30, presetType: 'commode' },
+      { id: 'armchair', name: 'DYVLINGE Armchair', shape: 'roundedRect', w: 63, d: 75, x: 266, y: 262, rot: 320, color: '#ffedd5', mainD: 37.5, chaiseW: 30, presetType: 'armchair' }
+    ];
+
+    function createDefaultItems() {
+      return DEFAULT_ITEM_SPECS.map((spec, idx) => createItem({ ...spec, zIndex: idx + 1 }));
+    }
+
+    const QUICK_PRESETS = [
+      { name: 'Round Rug', shape: 'circle', w: 160, d: 160, layerId: 'floor', color: '#fef3c7', allowOverlap: false, presetType: 'rug' },
+      { name: 'Rect Rug', shape: 'rect', w: 200, d: 140, layerId: 'floor', color: '#e0e7ff', allowOverlap: false, presetType: 'rug' },
+      { name: 'Floor Lamp', shape: 'circle', w: 35, d: 35, layerId: 'decor', color: '#fde68a', allowOverlap: false, presetType: 'lamp' },
+      { name: 'Potted Plant', shape: 'circle', w: 40, d: 40, layerId: 'decor', color: '#bbf7d0', allowOverlap: false, presetType: 'plant' },
+      { name: 'Desk Chair', shape: 'roundedRect', w: 60, d: 60, layerId: 'furniture', color: '#e2e8f0', allowOverlap: true, presetType: 'chair' },
+      { name: 'Corner Shelf', shape: 'triangle', w: 50, d: 50, layerId: 'wall', color: '#f3e8ff', allowOverlap: false, presetType: 'shelf' },
+      { name: 'Half Console', shape: 'semicircle', w: 100, d: 40, layerId: 'furniture', color: '#fce7f3', allowOverlap: false, presetType: 'console' },
+      { name: 'Corner Desk', shape: 'lshape', w: 140, d: 120, mainD: 60, chaiseW: 60, chaiseSide: 'left', layerId: 'furniture', color: '#f5efe6', allowOverlap: false, presetType: 'desk' }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SMALL UTILITIES
+    // =========================================================================
+    const state = {
+      activeTab: 'planner', // 'planner' | 'csv' | 'settings'
+      layers: createDefaultLayers(),
+      items: createDefaultItems(),
+      selectedId: null,
+      draggingId: null,
+      dragOffset: { x: 0, y: 0 },
+
+      // On-Object Controls State
+      rotatingId: null,
+      rotateStartAngle: 0,
+      rotateInitialRot: 0,
+      rotateLiveDeg: null,
+      hoverControl: null, // 'handle' | 'rotLeft' | 'rotRight' | 'lock' | null
+
+      // Zoom, Pan & Touch Pinch State
+      fitScale: 1,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      isPanning: false,
+      panStart: { x: 0, y: 0 },
+      spaceDown: false,
+      originX: 0,
+      originY: 0,
+      scale: 1,
+      activePointers: new Map(),
+      pinchState: null,
+
+      // Settings Toggles
+      gridSnapSize: 5, // 0, 5, 10
+      wallSnap: true,
+      showWallGuides: true,
+      showGridAndScale: true,
+      allowOverlapGlobal: false,
+      crossLayerCollision: false,
+      doorHinge: 'left', // 'left' | 'right'
+      showDoorSwing: true,
+      showWindowSwings: true,
+      showCupboardDoors: true,
+      showFurnClearances: true,
+
+      collisions: {},
+      warningSummary: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const canvas = $('roomCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasContainer = $('canvasContainer');
+
+    const degToRad = (deg) => (deg * Math.PI) / 180;
+    const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
+    const roundTo1 = (n) => Math.round(n * 10) / 10;
+    const plural = (count) => (count === 1 ? '' : 's');
+
+    function findItem(id) {
+      return state.items.find(i => i.id === id);
+    }
+
+    function getSelectedItem() {
+      return findItem(state.selectedId);
+    }
+
+    /** "Ø 160 cm" for true circles, otherwise "140×210 cm". */
+    function formatItemDims(item) {
+      return item.shape === 'circle' && Math.abs(item.w - item.d) < 0.5
+        ? `Ø ${item.w} cm`
+        : `${item.w}×${item.d} cm`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), TOAST_DURATION_MS);
+    }
+
+    // =========================================================================
+    // 4. LAYER & STACKING HELPERS
+    // =========================================================================
+    function getLayer(layerId) {
+      return state.layers.find(l => l.id === layerId) || state.layers[state.layers.length - 1];
+    }
+
+    function isItemEffectivelyVisible(item) {
+      const layer = getLayer(item.layerId);
+      return Boolean(item.visible && layer && layer.visible);
+    }
+
+    function isItemEffectivelyLocked(item) {
+      const layer = getLayer(item.layerId);
+      return Boolean(item.locked || (layer && layer.locked));
+    }
+
+    /** Visible items sorted bottom-to-top: by layer (last layer is lowest), then z-index. */
+    function getRenderOrderedItems() {
+      const layerRank = new Map();
+      const total = state.layers.length;
+      state.layers.forEach((l, idx) => layerRank.set(l.id, total - idx));
+
+      return state.items
+        .filter(isItemEffectivelyVisible)
+        .sort((a, b) => {
+          const ra = layerRank.get(a.layerId) || 0;
+          const rb = layerRank.get(b.layerId) || 0;
+          if (ra !== rb) return ra - rb;
+          return (a.zIndex || 0) - (b.zIndex || 0);
+        });
+    }
+
+    function getNextZIndex(layerId) {
+      return state.items
+        .filter(i => i.layerId === layerId)
+        .reduce((m, i) => Math.max(m, i.zIndex || 0), 0) + 1;
+    }
+
+    function shiftItemZ(item, direction) {
+      const peers = state.items
+        .filter(i => i.layerId === item.layerId)
+        .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+      const idx = peers.findIndex(p => p.id === item.id);
+      if (idx === -1) return;
+      peers.splice(idx, 1);
+      if (direction === 'up') peers.splice(Math.min(peers.length, idx + 1), 0, item);
+      else peers.splice(Math.max(0, idx - 1), 0, item);
+      peers.forEach((p, k) => { p.zIndex = k + 1; });
+    }
+
+    // =========================================================================
+    // 5. MULTI-SHAPE GEOMETRY, HIT-TESTING & SAT COLLISION DETECTION
+    // =========================================================================
+    function localToWorld(item, lx, ly) {
+      const rad = degToRad(item.rot || 0);
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return {
+        x: item.x + lx * cos - ly * sin,
+        y: item.y + lx * sin + ly * cos
+      };
+    }
+
+    /** Axis-aligned rectangle as a clockwise polygon (TL, TR, BR, BL). */
+    function rectPolygon(x1, y1, x2, y2) {
+      return [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }];
+    }
+
+    /** Clamped L-shape proportions: depth of the main bar, width of the chaise arm, and their split line. */
+    function getLShapeMetrics(item) {
+      const mainD = Math.min(item.d - 4, Math.max(4, item.mainD || item.d * 0.55));
+      const chaiseW = Math.min(item.w - 4, Math.max(4, item.chaiseW || item.w * 0.36));
+      return { mainD, chaiseW, splitY: -item.d / 2 + mainD };
+    }
+
+    function getCornerRadius(hw, hd) {
+      return Math.min(hw, hd, Math.max(4, Math.min(hw, hd) * 0.32));
+    }
+
+    /** Convex polygons approximating the item's shape in its own (unrotated, centered) space. */
+    function getItemLocalPolygons(item) {
+      const hw = item.w / 2;
+      const hd = item.d / 2;
+
+      switch (item.shape || 'rect') {
+        case 'lshape': {
+          const { chaiseW, splitY } = getLShapeMetrics(item);
+          const mainRect = rectPolygon(-hw, -hd, hw, splitY);
+          const armRect = item.chaiseSide === 'right'
+            ? rectPolygon(hw - chaiseW, splitY, hw, hd)
+            : rectPolygon(-hw, splitY, -hw + chaiseW, hd);
+          return [mainRect, armRect];
+        }
+        case 'circle': {
+          const pts = [];
+          const segs = 16;
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push({ x: Math.cos(a) * hw, y: Math.sin(a) * hd });
+          }
+          return [pts];
+        }
+        case 'roundedRect': {
+          const r = getCornerRadius(hw, hd);
+          const pts = [];
+          const corners = [
+            { cx: hw - r, cy: -hd + r, start: -Math.PI / 2, end: 0 },
+            { cx: hw - r, cy: hd - r, start: 0, end: Math.PI / 2 },
+            { cx: -hw + r, cy: hd - r, start: Math.PI / 2, end: Math.PI },
+            { cx: -hw + r, cy: -hd + r, start: Math.PI, end: Math.PI * 1.5 }
+          ];
+          for (const c of corners) {
+            for (let s = 0; s <= 3; s++) {
+              const a = c.start + (s / 3) * (c.end - c.start);
+              pts.push({ x: c.cx + Math.cos(a) * r, y: c.cy + Math.sin(a) * r });
+            }
+          }
+          return [pts];
+        }
+        case 'triangle':
+          return [[{ x: -hw, y: -hd }, { x: hw, y: -hd }, { x: -hw, y: hd }]];
+        case 'semicircle': {
+          const pts = [];
+          const segs = 16;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI;
+            pts.push({ x: Math.cos(a) * hw, y: -hd + Math.sin(a) * item.d });
+          }
+          return [pts];
+        }
+        default:
+          return [rectPolygon(-hw, -hd, hw, hd)];
+      }
+    }
+
+    function getItemWorldPolygons(item) {
+      return getItemLocalPolygons(item).map(poly => poly.map(p => localToWorld(item, p.x, p.y)));
+    }
+
+    function getItemAABB(item) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const poly of getItemWorldPolygons(item)) {
+        for (const v of poly) {
+          if (v.x < minX) minX = v.x;
+          if (v.x > maxX) maxX = v.x;
+          if (v.y < minY) minY = v.y;
+          if (v.y > maxY) maxY = v.y;
+        }
+      }
+      return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
+    }
+
+    /** Keeps the item inside the room plus the surrounding staging area. */
+    function clampItemToWorkspace(item) {
+      const aabb = getItemAABB(item);
+      const minBX = -PAD.left - WORKSPACE_MARGIN;
+      const maxBX = ROOM.width + PAD.right + WORKSPACE_MARGIN;
+      const minBY = -PAD.top - WORKSPACE_MARGIN;
+      const maxBY = ROOM.totalHeight + PAD.bottom + WORKSPACE_MARGIN;
+      if (aabb.minX < minBX) item.x += (minBX - aabb.minX);
+      if (aabb.maxX > maxBX) item.x -= (aabb.maxX - maxBX);
+      if (aabb.minY < minBY) item.y += (minBY - aabb.minY);
+      if (aabb.maxY > maxBY) item.y -= (aabb.maxY - maxBY);
+    }
+
+    /** Exact (non-polygonal) hit test of a room-space point against the item's shape. */
+    function isPointInItem(px, py, item) {
+      if (!isItemEffectivelyVisible(item)) return false;
+      const dx = px - item.x;
+      const dy = py - item.y;
+      const rad = degToRad(-(item.rot || 0));
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+
+      const hw = item.w / 2;
+      const hd = item.d / 2;
+      if (lx < -hw || lx > hw || ly < -hd || ly > hd) return false;
+
+      switch (item.shape || 'rect') {
+        case 'circle':
+          return (lx * lx) / (hw * hw) + (ly * ly) / (hd * hd) <= 1;
+        case 'lshape': {
+          const { chaiseW, splitY } = getLShapeMetrics(item);
+          if (ly <= splitY) return true;
+          return item.chaiseSide === 'right' ? lx >= hw - chaiseW : lx <= -hw + chaiseW;
+        }
+        case 'triangle': {
+          const u = (lx + hw) / item.w;
+          const v = (ly + hd) / item.d;
+          return u >= 0 && v >= 0 && u + v <= 1;
+        }
+        case 'semicircle': {
+          const ny = (ly + hd) / item.d;
+          const nx = lx / hw;
+          return ny >= 0 && nx * nx + ny * ny <= 1;
+        }
+        case 'roundedRect': {
+          const r = getCornerRadius(hw, hd);
+          const qx = Math.abs(lx) - (hw - r);
+          const qy = Math.abs(ly) - (hd - r);
+          if (qx > 0 && qy > 0) return qx * qx + qy * qy <= r * r;
+          return true;
+        }
+        default:
+          return true;
+      }
+    }
+
+    function projectPolygon(poly, axis) {
+      let min = Infinity, max = -Infinity;
+      for (const v of poly) {
+        const proj = v.x * axis.x + v.y * axis.y;
+        if (proj < min) min = proj;
+        if (proj > max) max = proj;
+      }
+      return { min, max };
+    }
+
+    /** Separating Axis Theorem test for two convex polygons; `eps` tolerates touching edges. */
+    function polygonsOverlap(polyA, polyB, eps = 0.4) {
+      for (const poly of [polyA, polyB]) {
+        for (let i = 0; i < poly.length; i++) {
+          const p1 = poly[i];
+          const p2 = poly[(i + 1) % poly.length];
+          const axis = { x: -(p2.y - p1.y), y: p2.x - p1.x };
+          const len = Math.hypot(axis.x, axis.y);
+          if (len === 0) continue;
+          axis.x /= len;
+          axis.y /= len;
+
+          const a = projectPolygon(polyA, axis);
+          const b = projectPolygon(polyB, axis);
+          if (a.max - eps <= b.min || b.max - eps <= a.min) return false;
+        }
+      }
+      return true;
+    }
+
+    function polysListOverlap(polysA, polysB) {
+      return polysA.some(pa => polysB.some(pb => polygonsOverlap(pa, pb)));
+    }
+
+    function createSectorPolygon(cx, cy, r, startAngle, endAngle, steps = 10) {
+      const pts = [{ x: cx, y: cy }];
+      for (let i = 0; i <= steps; i++) {
+        const a = startAngle + (i / steps) * (endAngle - startAngle);
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+      }
+      return pts;
+    }
+
+    // Fixed room polygons used for position classification and hazard checks
+    const MAIN_ROOM_POLY = rectPolygon(0, 0, ROOM.width, ROOM.mainHeight);
+    const NICHE_POLY = rectPolygon(0, ROOM.mainHeight, ROOM.nicheWidth, ROOM.totalHeight);
+    const CORNER_WALL_BLOCK = rectPolygon(ROOM.nicheWidth, ROOM.mainHeight, ROOM.width + 300, ROOM.totalHeight + 300);
+    const RADIATOR_POLY = rectPolygon(
+      ROOM.radiator.x, ROOM.radiator.y,
+      ROOM.radiator.x + ROOM.radiator.w, ROOM.radiator.y + ROOM.radiator.h
+    );
+    const DOOR_SECTORS = {
+      left: createSectorPolygon(0, ROOM.totalHeight, ROOM.door.w - SWING_INSET, -Math.PI / 2, 0),
+      right: createSectorPolygon(ROOM.nicheWidth, ROOM.totalHeight, ROOM.door.w - SWING_INSET, -Math.PI, -Math.PI / 2)
+    };
+    const CUPBOARD_SECTORS = [
+      createSectorPolygon(ROOM.cupboard.x, ROOM.cupboard.d, ROOM.cupboard.doorRadius - SWING_INSET, 0, Math.PI / 2),
+      createSectorPolygon(ROOM.cupboard.x + ROOM.cupboard.w, ROOM.cupboard.d, ROOM.cupboard.doorRadius - SWING_INSET, Math.PI / 2, Math.PI)
+    ];
+    const WINDOW_SECTORS = [
+      createSectorPolygon(ROOM.window.leftPaneX, 0, ROOM.window.paneWidth - SWING_INSET, 0, Math.PI / 2),
+      createSectorPolygon(ROOM.window.rightPaneX + ROOM.window.paneWidth, 0, ROOM.window.paneWidth - SWING_INSET, Math.PI / 2, Math.PI)
+    ];
+
+    /** 'inside' the L-room, overlapping a 'wall', or fully outside and 'staged'. */
+    function classifyRoomPosition(polys) {
+      const tol = 0.7;
+      const withinOuterBounds = polys.every(poly => poly.every(
+        v => !(v.x < -tol || v.x > ROOM.width + tol || v.y < -tol || v.y > ROOM.totalHeight + tol)
+      ));
+
+      const clipsCorner = polys.some(p => polygonsOverlap(p, CORNER_WALL_BLOCK, 0.5));
+      if (withinOuterBounds && !clipsCorner) return 'inside';
+
+      const touchesInterior = polys.some(
+        p => polygonsOverlap(p, MAIN_ROOM_POLY, 0.2) || polygonsOverlap(p, NICHE_POLY, 0.2)
+      );
+      return touchesInterior ? 'wall' : 'staged';
+    }
+
+    function createCollisionFlags() {
+      return {
+        overlap: false, radiator: false, wall: false, staged: false,
+        doorSwing: false, cupboardSwing: false, windowSwing: false
+      };
+    }
+
+    function anyCollision(flag) {
+      return Object.values(state.collisions).some(col => col[flag]);
+    }
+
+    /** Recomputes per-item collision flags and the human-readable warning list. */
+    function updateCollisions() {
+      const col = {};
+      const warnings = [];
+      const doorSector = state.doorHinge === 'left' ? DOOR_SECTORS.left : DOOR_SECTORS.right;
+      const hitsAny = (polys, targets) => polys.some(p => targets.some(t => polygonsOverlap(p, t)));
+
+      const visibleItems = state.items.filter(isItemEffectivelyVisible);
+      const polyMap = new Map();
+
+      for (const item of state.items) col[item.id] = createCollisionFlags();
+
+      // Pass 1: each item against walls and fixed room hazards
+      for (const item of visibleItems) {
+        const polys = getItemWorldPolygons(item);
+        const flags = col[item.id];
+        polyMap.set(item.id, polys);
+
+        const posStatus = classifyRoomPosition(polys);
+        if (posStatus === 'staged') {
+          flags.staged = true;
+          continue;
+        }
+        if (state.allowOverlapGlobal || item.allowOverlap) continue;
+
+        const isFloorOrWall = item.layerId === 'floor' || item.layerId === 'wall';
+
+        if (posStatus === 'wall') {
+          flags.wall = true;
+          warnings.push(`${item.name} overlaps a wall`);
+        }
+        if ((!isFloorOrWall || state.crossLayerCollision) && hitsAny(polys, [RADIATOR_POLY])) {
+          flags.radiator = true;
+          warnings.push(`${item.name} blocks heating`);
+        }
+        if (item.layerId !== 'floor') {
+          if (hitsAny(polys, [doorSector])) {
+            flags.doorSwing = true;
+            warnings.push(`${item.name} blocks door swing`);
+          }
+          if (hitsAny(polys, CUPBOARD_SECTORS)) {
+            flags.cupboardSwing = true;
+            warnings.push(`${item.name} blocks cupboard doors`);
+          }
+          if (hitsAny(polys, WINDOW_SECTORS)) {
+            flags.windowSwing = true;
+            warnings.push(`${item.name} blocks window swing`);
+          }
+        }
+      }
+
+      // Pass 2: item-vs-item overlaps
+      if (!state.allowOverlapGlobal) {
+        const collidable = (item) => !(col[item.id].staged || item.allowOverlap);
+
+        for (let i = 0; i < visibleItems.length; i++) {
+          const itA = visibleItems[i];
+          if (!collidable(itA)) continue;
+
+          for (let j = i + 1; j < visibleItems.length; j++) {
+            const itB = visibleItems[j];
+            if (!collidable(itB)) continue;
+            if (!state.crossLayerCollision && itA.layerId !== itB.layerId) continue;
+
+            if (polysListOverlap(polyMap.get(itA.id), polyMap.get(itB.id))) {
+              col[itA.id].overlap = true;
+              col[itB.id].overlap = true;
+              warnings.push(`${itA.name} overlaps ${itB.name}`);
+            }
+          }
+        }
+      }
+
+      state.collisions = col;
+      state.warningSummary = warnings;
+      updateCanvasOverlays();
+    }
+
+    /** Standard follow-up after an item was moved, rotated or reshaped on the canvas. */
+    function commitItemChange(item) {
+      clampItemToWorkspace(item);
+      updateCollisions();
+      render();
+    }
+
+    // =========================================================================
+    // 6. VIEWPORT TRANSFORM (ZOOM + PAN)
+    // =========================================================================
+    const WORKSPACE_W = ROOM.width + PAD.left + PAD.right;
+    const WORKSPACE_H = ROOM.totalHeight + PAD.top + PAD.bottom;
+
+    /** Screen position of the room's (0,0) corner when centered at the current scale, before panning. */
+    function getBaseOrigin(rect) {
+      return {
+        x: (rect.width - WORKSPACE_W * state.scale) / 2 + PAD.left * state.scale,
+        y: (rect.height - WORKSPACE_H * state.scale) / 2 + PAD.top * state.scale
+      };
+    }
+
+    function computeTransform() {
+      const rect = canvasContainer.getBoundingClientRect();
+      const availW = Math.max(120, rect.width - 16);
+      const availH = Math.max(120, rect.height - 16);
+      state.fitScale = Math.min(availW / WORKSPACE_W, availH / WORKSPACE_H);
+      state.scale = state.fitScale * state.zoom;
+
+      const base = getBaseOrigin(rect);
+      state.originX = base.x + state.panX;
+      state.originY = base.y + state.panY;
+    }
+
+    function resizeCanvas() {
+      if (state.activeTab !== 'planner') return;
+      const rect = canvasContainer.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      computeTransform();
+      render();
+    }
+
+    function screenToRoom(sx, sy) {
+      return {
+        x: (sx - state.originX) / state.scale,
+        y: (sy - state.originY) / state.scale
+      };
+    }
+
+    function syncZoomUI() {
+      const pct = Math.round(state.zoom * 100);
+      $('zoomSlider').value = pct;
+      $('zoomReadout').textContent = `${pct}%`;
+    }
+
+    /** Sets the zoom level; with a pivot, the room point under that screen position stays put. */
+    function setZoom(newZoom, pivotScreenX = null, pivotScreenY = null) {
+      const clamped = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(newZoom * 100) / 100));
+      const hasPivot = pivotScreenX !== null && pivotScreenY !== null;
+      const roomPivot = hasPivot ? screenToRoom(pivotScreenX, pivotScreenY) : null;
+
+      state.zoom = clamped;
+      computeTransform();
+
+      if (roomPivot) {
+        const base = getBaseOrigin(canvasContainer.getBoundingClientRect());
+        state.panX = pivotScreenX - roomPivot.x * state.scale - base.x;
+        state.panY = pivotScreenY - roomPivot.y * state.scale - base.y;
+        computeTransform();
+      }
+
+      syncZoomUI();
+      render();
+    }
+
+    function fitRoomView() {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      computeTransform();
+      syncZoomUI();
+      render();
+    }
+
+    // =========================================================================
+    // 7. CANVAS RENDERING
+    // =========================================================================
+
+    // ---- 7a. Shared drawing helpers ------------------------------------------
+    function traceLRoomPath(c) {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(ROOM.width, 0);
+      c.lineTo(ROOM.width, ROOM.mainHeight);
+      c.lineTo(ROOM.nicheWidth, ROOM.mainHeight);
+      c.lineTo(ROOM.nicheWidth, ROOM.totalHeight);
+      c.lineTo(0, ROOM.totalHeight);
+      c.closePath();
+    }
+
+    function fillStrokeRect(c, x, y, w, h) {
+      c.fillRect(x, y, w, h);
+      c.strokeRect(x, y, w, h);
+    }
+
+    function strokeLine(c, x1, y1, x2, y2) {
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+    }
+
+    /** Filled + stroked pie slice, used for all door/window swing arcs. */
+    function fillStrokeSector(c, cx, cy, r, startAngle, endAngle) {
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.arc(cx, cy, r, startAngle, endAngle);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+
+    // ---- 7b. Main render pipeline --------------------------------------------
+    function render({
+      target = ctx,
+      scale = state.scale,
+      originX = state.originX,
+      originY = state.originY,
+      isExport = false
+    } = {}) {
+      const c = target;
+      const showMeasurements = state.showGridAndScale || isExport;
+
+      c.save();
+      drawBackground(c, isExport);
+      c.translate(originX, originY);
+      c.scale(scale, scale);
+
+      if (!isExport) drawStagingLabel(c);
+      drawFloor(c, showMeasurements);
+      drawWatermark(c);
+
+      drawWalls(c);
+      drawFixedElements(c);
+      if (showMeasurements) {
+        drawExteriorDimensions(c);
+        drawScaleIndicator(c);
+      }
+
+      // All visible elements in exact layer + z-index order
+      for (const item of getRenderOrderedItems()) {
+        drawFurnitureItem(c, item, isExport);
+      }
+
+      if (!isExport) drawSelectionOverlays(c, scale);
+      c.restore();
+    }
+
+    function drawBackground(c, isExport) {
+      if (isExport) {
+        c.fillStyle = '#f6f4ee';
+        c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+      } else {
+        const rect = canvasContainer.getBoundingClientRect();
+        c.fillStyle = '#f2efe8';
+        c.fillRect(0, 0, rect.width, rect.height);
+      }
+    }
+
+    function drawStagingLabel(c) {
+      c.save();
+      c.fillStyle = 'rgba(100, 116, 139, 0.34)';
+      c.font = `500 8px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.translate(ROOM.width + 78, ROOM.mainHeight / 2);
+      c.rotate(-Math.PI / 2);
+      c.fillText('STAGING AREA (DRAG HERE TO PARK)', 0, 0);
+      c.restore();
+    }
+
+    /** Interior L-shaped floor, optional CAD grid, and the dashed line separating the niche. */
+    function drawFloor(c, showGrid) {
+      c.save();
+      traceLRoomPath(c);
+      c.fillStyle = '#fcfbf8';
+      c.fill();
+      c.clip();
+      if (showGrid) drawGrid(c);
+
+      c.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+      c.lineWidth = 0.8;
+      c.setLineDash([4, 4]);
+      strokeLine(c, 0, ROOM.mainHeight, ROOM.nicheWidth, ROOM.mainHeight);
+      c.setLineDash([]);
+      c.restore();
+    }
+
+    function drawWatermark(c) {
+      c.save();
+      c.fillStyle = 'rgba(100, 116, 139, 0.13)';
+      c.font = `600 18px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('≈ 17.3 m²', ROOM.width / 2, ROOM.mainHeight / 2 - 11);
+      c.font = `500 10.5px ${FONT_MONO}`;
+      c.fillText('(4.23 × 3.94 m + 1.38×0.46 m niche)', ROOM.width / 2, ROOM.mainHeight / 2 + 9);
+      c.restore();
+    }
+
+    /** Wall-distance guides and on-object controls for the selected item. */
+    function drawSelectionOverlays(c, scale) {
+      const sel = getSelectedItem();
+      if (!sel || !isItemEffectivelyVisible(sel)) return;
+
+      const isStaged = state.collisions[sel.id] && state.collisions[sel.id].staged;
+      if (state.showWallGuides && !isStaged) drawWallGuides(c, sel);
+      drawOnObjectControls(c, sel, scale);
+    }
+
+    function drawGrid(c) {
+      c.save();
+
+      // 10 cm minor lines (skipping the 50 cm majors)
+      c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      c.lineWidth = 0.6;
+      c.beginPath();
+      for (let x = 10; x < ROOM.width; x += 10) {
+        if (x % 50 === 0) continue;
+        c.moveTo(x, 0); c.lineTo(x, ROOM.totalHeight);
+      }
+      for (let y = 10; y < ROOM.totalHeight; y += 10) {
+        if (y % 50 === 0) continue;
+        c.moveTo(0, y); c.lineTo(ROOM.width, y);
+      }
+      c.stroke();
+
+      // 50 cm major lines
+      c.strokeStyle = 'rgba(100, 116, 139, 0.30)';
+      c.lineWidth = 0.9;
+      c.beginPath();
+      for (let x = 50; x < ROOM.width; x += 50) {
+        c.moveTo(x, 0); c.lineTo(x, ROOM.totalHeight);
+      }
+      for (let y = 50; y < ROOM.totalHeight; y += 50) {
+        c.moveTo(0, y); c.lineTo(ROOM.width, y);
+      }
+      c.stroke();
+      c.restore();
+    }
+
+    // ---- 7c. Walls & fixed architecture --------------------------------------
+    function drawWalls(c) {
+      const wt = ROOM.wallThickness;
+      const win = ROOM.window;
+      c.save();
+      c.fillStyle = '#1e293b';
+
+      c.fillRect(-wt, -wt, win.x + wt, wt);
+      c.fillRect(win.x + win.w, -wt, ROOM.width - (win.x + win.w) + wt, wt);
+      c.fillRect(-wt, -wt, wt, ROOM.totalHeight + wt * 2);
+      c.fillRect(ROOM.width, -wt, wt, ROOM.mainHeight + wt * 2);
+      c.fillRect(ROOM.nicheWidth, ROOM.mainHeight, ROOM.width - ROOM.nicheWidth + wt, wt);
+      c.fillRect(ROOM.nicheWidth, ROOM.mainHeight, wt, ROOM.nicheDepth + wt);
+
+      // Bottom wall segment next to the door opening
+      const doorWallX = state.doorHinge === 'left' ? ROOM.door.w : -wt;
+      c.fillRect(doorWallX, ROOM.totalHeight, ROOM.nicheWidth - ROOM.door.w + wt, wt);
+
+      traceLRoomPath(c);
+      c.strokeStyle = '#0f172a';
+      c.lineWidth = 1.25;
+      c.stroke();
+      c.restore();
+    }
+
+    function drawFixedElements(c) {
+      drawWindow(c);
+      drawCupboard(c);
+      drawOutlets(c);
+      drawRadiator(c);
+      drawDoor(c);
+    }
+
+    /** Window niche (165 cm), 2×73 cm panes, Fensterbank & window swings. */
+    function drawWindow(c) {
+      const wt = ROOM.wallThickness;
+      const win = ROOM.window;
+      const blocked = anyCollision('windowSwing');
+
+      c.save();
+      c.fillStyle = '#f8fafc';
+      c.fillRect(win.x, -win.nicheDepth, win.w, win.nicheDepth);
+      c.fillStyle = '#1e293b';
+      c.fillRect(win.x - 4, -win.nicheDepth - 6, win.w + 8, 6);
+      c.fillRect(win.x - 4, -win.nicheDepth, 4, win.nicheDepth - wt);
+      c.fillRect(win.x + win.w, -win.nicheDepth, 4, win.nicheDepth - wt);
+
+      const paneY = -win.nicheDepth + 1;
+      const paneH = 8;
+      c.fillStyle = '#bae6fd';
+      c.strokeStyle = '#0369a1';
+      c.lineWidth = 1.1;
+      fillStrokeRect(c, win.leftPaneX, paneY, win.paneWidth, paneH);
+      fillStrokeRect(c, win.rightPaneX, paneY, win.paneWidth, paneH);
+      strokeLine(c, win.leftPaneX, paneY + paneH / 2, win.rightPaneX + win.paneWidth, paneY + paneH / 2);
+
+      c.fillStyle = '#f1f5f9';
+      c.strokeStyle = '#475569';
+      c.lineWidth = 1;
+      fillStrokeRect(c, win.x, 0, win.w, win.sillDepth);
+
+      if (state.showWindowSwings || blocked) {
+        c.save();
+        c.strokeStyle = blocked ? '#d97706' : 'rgba(2, 132, 199, 0.45)';
+        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(14, 165, 233, 0.05)';
+        c.lineWidth = blocked ? 1.4 : 1;
+        c.setLineDash([4, 3]);
+        fillStrokeSector(c, win.leftPaneX, 0, win.paneWidth, 0, Math.PI / 2);
+        fillStrokeSector(c, win.rightPaneX + win.paneWidth, 0, win.paneWidth, Math.PI / 2, Math.PI);
+        c.restore();
+      }
+      c.restore();
+    }
+
+    /** Built-in wall cupboard (x: 10..108, 98 cm) with its two door swings. */
+    function drawCupboard(c) {
+      const cup = ROOM.cupboard;
+      const blocked = anyCollision('cupboardSwing');
+
+      c.save();
+      c.fillStyle = '#f8fafc';
+      c.strokeStyle = blocked ? '#d97706' : '#334155';
+      c.lineWidth = 1.4;
+      fillStrokeRect(c, cup.x, 0, cup.w, cup.d);
+      strokeLine(c, cup.x + cup.w / 2, 0, cup.x + cup.w / 2, cup.d);
+
+      if (state.showCupboardDoors || blocked) {
+        c.save();
+        c.strokeStyle = blocked ? '#d97706' : 'rgba(71, 85, 105, 0.45)';
+        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.08)';
+        c.lineWidth = blocked ? 1.4 : 1;
+        c.setLineDash([4, 3]);
+        fillStrokeSector(c, cup.x, cup.d, cup.doorRadius, 0, Math.PI / 2);
+        fillStrokeSector(c, cup.x + cup.w, cup.d, cup.doorRadius, Math.PI / 2, Math.PI);
+        c.restore();
+      }
+
+      c.fillStyle = blocked ? '#b45309' : '#334155';
+      c.font = `600 7.6px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.fillText(cup.label, cup.x + cup.w / 2, cup.d + 14);
+      c.restore();
+    }
+
+    /** 3x power outlets (x: 110..135). */
+    function drawOutlets(c) {
+      const out = ROOM.outlets;
+      const boxW = out.w / 3;
+      const boxH = 6.5;
+
+      c.save();
+      for (let i = 0; i < 3; i++) {
+        const bx = out.x + i * boxW;
+        c.fillStyle = '#ffffff';
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 0.85;
+        fillStrokeRect(c, bx, 1, boxW - 0.8, boxH);
+        c.beginPath();
+        c.arc(bx + (boxW - 0.8) / 2, 1 + boxH / 2, 2, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.fillStyle = '#475569';
+      c.font = `500 6.5px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.fillText(out.label, out.x + out.w / 2, 15.5);
+      c.restore();
+    }
+
+    /** Radiator / heating (x: 138..273, 135×18 cm). */
+    function drawRadiator(c) {
+      const rad = ROOM.radiator;
+      const blocked = anyCollision('radiator');
+
+      c.save();
+      c.fillStyle = blocked ? 'rgba(239, 68, 68, 0.24)' : '#e2e8f0';
+      c.strokeStyle = blocked ? '#dc2626' : '#334155';
+      c.lineWidth = 1.15;
+
+      const finCount = 24;
+      const finW = rad.w / finCount;
+      for (let i = 0; i < finCount; i++) {
+        const fx = rad.x + i * finW;
+        c.beginPath();
+        c.roundRect(fx + 0.6, rad.y + 3, finW - 1.2, rad.h - 4, 1.8);
+        c.fill();
+        c.stroke();
+      }
+      c.fillStyle = '#475569';
+      c.fillRect(rad.x - 4, rad.y + 6, 4, 4);
+      c.fillRect(rad.x + rad.w, rad.y + 11, 4, 4);
+
+      c.fillStyle = blocked ? '#dc2626' : '#334155';
+      c.font = `600 8px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.fillText(rad.label, rad.x + rad.w / 2, rad.y + rad.h + 10);
+      c.restore();
+    }
+
+    /** Bottom-left door niche & 100 cm opened door zone. */
+    function drawDoor(c) {
+      const wt = ROOM.wallThickness;
+      const doorW = ROOM.door.w;
+      const hingeLeft = state.doorHinge === 'left';
+      const blocked = anyCollision('doorSwing');
+      const doorStartX = hingeLeft ? 0 : (ROOM.nicheWidth - doorW);
+
+      c.save();
+
+      // Door opening in the bottom wall
+      c.fillStyle = '#fcfbf8';
+      c.fillRect(doorStartX, ROOM.totalHeight, doorW, wt);
+      c.strokeStyle = '#94a3b8';
+      c.lineWidth = 0.8;
+      c.strokeRect(doorStartX, ROOM.totalHeight, doorW, wt);
+
+      if (state.showDoorSwing || blocked) {
+        c.save();
+        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.06)';
+        c.fillRect(doorStartX, ROOM.totalHeight - doorW, doorW, doorW);
+
+        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.18)' : 'rgba(148, 163, 184, 0.09)';
+        c.strokeStyle = blocked ? '#d97706' : '#475569';
+        c.lineWidth = blocked ? 1.5 : 1.1;
+        c.setLineDash([5, 4]);
+        if (hingeLeft) {
+          fillStrokeSector(c, 0, ROOM.totalHeight, doorW, -Math.PI / 2, 0);
+        } else {
+          fillStrokeSector(c, ROOM.nicheWidth, ROOM.totalHeight, doorW, -Math.PI, -Math.PI / 2);
+        }
+        c.restore();
+      }
+
+      // Opened door leaf
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#1e293b';
+      c.lineWidth = 1.6;
+      const leafX = hingeLeft ? 0 : (ROOM.nicheWidth - 4);
+      fillStrokeRect(c, leafX, ROOM.totalHeight - doorW, 4, doorW);
+
+      c.fillStyle = blocked ? '#b45309' : '#334155';
+      c.font = `600 8px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.fillText('Door 100 cm', doorStartX + doorW / 2, ROOM.totalHeight - 16);
+      c.fillStyle = '#64748b';
+      c.font = `500 7px ${FONT_SANS}`;
+      c.fillText('Niche 138×46', ROOM.nicheWidth / 2, ROOM.totalHeight - 5);
+      c.restore();
+    }
+
+    // ---- 7d. Exterior dimensions & scale bar ---------------------------------
+    function drawHDim(c, x1, x2, y, text, fontSize = 9.5, small = false, below = false) {
+      c.strokeStyle = '#475569';
+      c.fillStyle = '#1e293b';
+      c.lineWidth = 0.9;
+      strokeLine(c, x1, y, x2, y);
+      const tick = small ? 3.5 : 5;
+      c.beginPath();
+      c.moveTo(x1, y - tick); c.lineTo(x1, y + tick);
+      c.moveTo(x2, y - tick); c.lineTo(x2, y + tick);
+      c.moveTo(x1 - 2.5, y + 2.5); c.lineTo(x1 + 2.5, y - 2.5);
+      c.moveTo(x2 - 2.5, y + 2.5); c.lineTo(x2 + 2.5, y - 2.5);
+      c.stroke();
+      c.font = `600 ${fontSize}px ${FONT_MONO}`;
+      c.textAlign = 'center';
+      c.textBaseline = below ? 'top' : 'bottom';
+      c.fillText(text, (x1 + x2) / 2, below ? y + 4 : y - 4);
+    }
+
+    function drawVDim(c, x, y1, y2, text, fontSize = 10, rightSide = false) {
+      c.strokeStyle = '#475569';
+      c.fillStyle = '#1e293b';
+      c.lineWidth = 0.9;
+      strokeLine(c, x, y1, x, y2);
+      const tick = 5;
+      c.beginPath();
+      c.moveTo(x - tick, y1); c.lineTo(x + tick, y1);
+      c.moveTo(x - tick, y2); c.lineTo(x + tick, y2);
+      c.moveTo(x - 2.5, y1 + 2.5); c.lineTo(x + 2.5, y1 - 2.5);
+      c.moveTo(x - 2.5, y2 + 2.5); c.lineTo(x + 2.5, y2 - 2.5);
+      c.stroke();
+      c.save();
+      c.translate(rightSide ? x + 8 : x - 8, (y1 + y2) / 2);
+      c.rotate(-Math.PI / 2);
+      c.font = `600 ${fontSize}px ${FONT_MONO}`;
+      c.textAlign = 'center';
+      c.textBaseline = rightSide ? 'top' : 'bottom';
+      c.fillText(text, 0, 0);
+      c.restore();
+    }
+
+    function drawExteriorDimensions(c) {
+      const wt = ROOM.wallThickness;
+      c.save();
+
+      // Top
+      drawHDim(c, 0, ROOM.width, -wt - 72, '4.23 m', 11.5);
+      drawHDim(c, 0, 138, -wt - 48, '~135–138 cm', 8.5, true);
+      drawHDim(c, 138, 273, -wt - 48, '135 cm (Heating)', 8.5, true);
+      drawHDim(c, 273, 423, -wt - 48, '150 cm', 8.5, true);
+      drawHDim(c, ROOM.window.x, ROOM.window.x + ROOM.window.w, -wt - 24, 'Fensterbank 165 cm (2× 73 cm)', 8, true);
+
+      // Left
+      drawVDim(c, -wt - 24, 0, 340, '340 cm', 9.5);
+      drawVDim(c, -wt - 24, 340, 440, '100 cm', 9.5);
+      drawVDim(c, -wt - 52, 0, 440, '4.40 m', 11);
+
+      // Right
+      drawVDim(c, ROOM.width + wt + 24, 0, ROOM.mainHeight, '3.94 m', 10.5, true);
+
+      // Bottom & niche
+      drawHDim(c, 0, 138, ROOM.totalHeight + wt + 36, '138 cm Niche', 9, false, true);
+      drawHDim(c, 138, 423, ROOM.mainHeight + wt + 22, '285 cm', 10, false, true);
+      drawVDim(c, ROOM.nicheWidth + wt + 14, ROOM.mainHeight, ROOM.totalHeight, '46', 8, true);
+      c.restore();
+    }
+
+    function drawScaleIndicator(c) {
+      c.save();
+      const x = ROOM.width - 100;
+      const y = ROOM.totalHeight + ROOM.wallThickness + 34;
+      c.fillStyle = '#1e293b';
+      c.strokeStyle = '#1e293b';
+      c.lineWidth = 1;
+      c.fillRect(x, y, 50, 4);
+      c.strokeRect(x, y, 100, 4);
+      c.font = `600 7.5px ${FONT_MONO}`;
+      c.fillStyle = '#475569';
+      c.textAlign = 'left'; c.fillText('0', x, y + 13);
+      c.textAlign = 'center'; c.fillText('50 cm', x + 50, y + 13);
+      c.textAlign = 'right'; c.fillText('1.00 m', x + 100, y + 13);
+      c.restore();
+    }
+
+    // ---- 7e. Furniture items --------------------------------------------------
+    /** Traces the item's outline in local space; `pad` grows (or shrinks) it uniformly. */
+    function traceItemShapePath(c, item, pad = 0) {
+      const hw = item.w / 2;
+      const hd = item.d / 2;
+
+      c.beginPath();
+      switch (item.shape || 'rect') {
+        case 'lshape': {
+          const { chaiseW, splitY } = getLShapeMetrics(item);
+          if (item.chaiseSide !== 'right') {
+            c.moveTo(-hw - pad, -hd - pad);
+            c.lineTo(hw + pad, -hd - pad);
+            c.lineTo(hw + pad, splitY + pad);
+            c.lineTo(-hw + chaiseW + pad, splitY + pad);
+            c.lineTo(-hw + chaiseW + pad, hd + pad);
+            c.lineTo(-hw - pad, hd + pad);
+          } else {
+            c.moveTo(-hw - pad, -hd - pad);
+            c.lineTo(hw + pad, -hd - pad);
+            c.lineTo(hw + pad, hd + pad);
+            c.lineTo(hw - chaiseW - pad, hd + pad);
+            c.lineTo(hw - chaiseW - pad, splitY + pad);
+            c.lineTo(-hw - pad, splitY + pad);
+          }
+          c.closePath();
+          break;
+        }
+        case 'circle':
+          c.ellipse(0, 0, Math.max(1, hw + pad), Math.max(1, hd + pad), 0, 0, Math.PI * 2);
+          break;
+        case 'roundedRect':
+          c.roundRect(-hw - pad, -hd - pad, item.w + pad * 2, item.d + pad * 2, getCornerRadius(hw, hd) + pad);
+          break;
+        case 'triangle':
+          c.moveTo(-hw - pad, -hd - pad);
+          c.lineTo(hw + pad * 1.4, -hd - pad);
+          c.lineTo(-hw - pad, hd + pad * 1.4);
+          c.closePath();
+          break;
+        case 'semicircle':
+          c.moveTo(hw + pad, -hd - pad);
+          c.ellipse(0, -hd, Math.max(1, hw + pad), Math.max(1, item.d + pad), 0, 0, Math.PI);
+          c.closePath();
+          break;
+        default:
+          c.roundRect(-hw - pad, -hd - pad, item.w + pad * 2, item.d + pad * 2, item.presetType === 'bed' ? 4 : 2);
+      }
+    }
+
+    function drawFurnitureItem(c, item, isExport = false) {
+      const layer = getLayer(item.layerId);
+      const col = state.collisions[item.id] || {};
+      const hasHardCollision = col.overlap || col.radiator || col.wall;
+      const hasAmberWarning = !hasHardCollision && (col.doorSwing || col.cupboardSwing || col.windowSwing);
+
+      let fillColor = item.color || '#f1f5f9';
+      let strokeColor = '#334155';
+      if (hasHardCollision) { fillColor = '#fee2e2'; strokeColor = '#dc2626'; }
+      else if (hasAmberWarning) { fillColor = '#fef3c7'; strokeColor = '#d97706'; }
+
+      // Everything the sub-renderers need to know about this item's current look
+      const v = {
+        hw: item.w / 2,
+        hd: item.d / 2,
+        isSelected: item.id === state.selectedId && !isExport,
+        isLocked: isItemEffectivelyLocked(item),
+        isStaged: col.staged,
+        isRugLayer: layer && layer.style === 'rug',
+        isOverheadLayer: layer && layer.style === 'dashed',
+        hasHardCollision,
+        hasAmberWarning,
+        fillColor,
+        strokeColor
+      };
+
+      c.save();
+      c.translate(item.x, item.y);
+      c.rotate(degToRad(item.rot || 0));
+
+      let alpha = layer ? layer.opacity : 1;
+      if (v.isStaged) alpha *= 0.72;
+      c.globalAlpha = alpha;
+
+      if (state.showFurnClearances && !v.isStaged && item.shape === 'rect') drawItemClearances(c, item, v);
+      drawItemBody(c, item, v);
+      if (v.isRugLayer && !hasHardCollision) drawRugTexture(c, item, v);
+
+      const detail = ITEM_DETAIL_RENDERERS[item.presetType];
+      if (detail && item.shape === detail.shape) detail.draw(c, item, v);
+
+      if (v.isSelected) drawItemSelectionOutline(c, item, v);
+      drawItemLabel(c, item, v);
+      c.restore();
+    }
+
+    /** Toggleable clearances: closet 3-door arcs & commode 25 cm drawer zone. */
+    function drawItemClearances(c, item, { hw, hd }) {
+      c.save();
+      c.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+      c.fillStyle = 'rgba(148, 163, 184, 0.09)';
+      c.lineWidth = 0.9;
+      c.setLineDash([4, 3]);
+      if (item.presetType === 'closet') {
+        const doorW = item.w / 3;
+        fillStrokeSector(c, -hw, hd, doorW, 0, Math.PI / 2);
+        fillStrokeSector(c, -hw + doorW, hd, doorW, 0, Math.PI / 2);
+        fillStrokeSector(c, hw, hd, doorW, Math.PI / 2, Math.PI);
+      } else if (item.presetType === 'commode') {
+        fillStrokeRect(c, -hw, hd, item.w, 25);
+      }
+      c.restore();
+    }
+
+    function drawItemBody(c, item, v) {
+      c.save();
+      if (!v.isRugLayer) {
+        c.shadowColor = v.isSelected ? 'rgba(15, 23, 42, 0.22)' : 'rgba(15, 23, 42, 0.09)';
+        c.shadowBlur = v.isSelected ? 10 : 4;
+        c.shadowOffsetY = v.isSelected ? 3 : 1.5;
+      }
+      c.fillStyle = v.fillColor;
+      c.strokeStyle = v.strokeColor;
+      c.lineWidth = v.isSelected ? 2 : 1.35;
+      if (v.isOverheadLayer) c.setLineDash([5, 3]);
+      traceItemShapePath(c, item, 0);
+      c.fill();
+      c.stroke();
+      c.setLineDash([]);
+      c.restore();
+    }
+
+    function drawRugTexture(c, item, { hw, hd }) {
+      c.save();
+      traceItemShapePath(c, item, 0);
+      c.clip();
+      c.strokeStyle = 'rgba(51, 65, 85, 0.14)';
+      c.lineWidth = 0.7;
+      for (let y = -hd + 8; y < hd; y += 8) {
+        strokeLine(c, -hw, y, hw, y);
+      }
+      c.strokeStyle = 'rgba(51, 65, 85, 0.28)';
+      c.lineWidth = 1;
+      c.setLineDash([3, 2]);
+      traceItemShapePath(c, item, -5);
+      c.stroke();
+      c.restore();
+    }
+
+    // Schematic details for the preloaded furniture, keyed by presetType.
+    // A detail is only drawn while the item still has the shape it was designed for.
+    const ITEM_DETAIL_RENDERERS = {
+      sofa: { shape: 'lshape', draw: drawSofaDetail },
+      bed: { shape: 'rect', draw: drawBedDetail },
+      table: { shape: 'rect', draw: drawTableDetail },
+      closet: { shape: 'rect', draw: drawClosetDetail },
+      commode: { shape: 'rect', draw: drawCommodeDetail },
+      armchair: { shape: 'roundedRect', draw: drawArmchairDetail }
+    };
+
+    function drawSofaDetail(c, item, { hw, hd, hasHardCollision, hasAmberWarning, strokeColor }) {
+      const mainD = Math.min(item.d - 4, Math.max(12, item.mainD || 80.5));
+      const chaiseW = Math.min(item.w - 4, Math.max(12, item.chaiseW || 70));
+      const sideArm = Math.min(8, item.w * 0.08);
+      const backD = Math.min(18, mainD * 0.28);
+      const splitY = -hd + mainD;
+      const isRight = item.chaiseSide === 'right';
+
+      // Backrest
+      c.fillStyle = hasHardCollision ? '#fca5a5' : (hasAmberWarning ? '#fde68a' : '#94a3b8');
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.roundRect(-hw + sideArm, -hd + 1.5, Math.max(4, item.w - sideArm * 2), backD, 3);
+      c.fill(); c.stroke();
+
+      // Side arms
+      c.fillStyle = hasHardCollision ? '#fecaca' : '#e2e8f0';
+      fillStrokeRect(c, -hw, -hd, sideArm, mainD);
+      fillStrokeRect(c, hw - sideArm, -hd, sideArm, mainD);
+
+      // Seat cushion dividers
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 0.9;
+      const chaiseInnerX = !isRight ? (-hw + chaiseW) : (hw - chaiseW);
+      const midRegX = !isRight ? (chaiseInnerX + (hw - sideArm)) / 2 : ((-hw + sideArm) + chaiseInnerX) / 2;
+      c.beginPath();
+      c.moveTo(chaiseInnerX, -hd + backD); c.lineTo(chaiseInnerX, splitY);
+      c.moveTo(midRegX, -hd + backD); c.lineTo(midRegX, splitY);
+      c.stroke();
+    }
+
+    function drawBedDetail(c, item, { hw, hd, hasHardCollision, strokeColor }) {
+      // Headboard
+      c.fillStyle = hasHardCollision ? '#fca5a5' : '#cbd5e1';
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 1.2;
+      fillStrokeRect(c, -hw, -hd, item.w, Math.min(12, item.d * 0.12));
+
+      // Pillows & blanket fold (only when the bed is large enough)
+      if (item.w >= 70 && item.d >= 100) {
+        c.fillStyle = '#ffffff';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.roundRect(-hw + 10, -hd + 18, item.w / 2 - 15, 34, 5);
+        c.roundRect(5, -hd + 18, item.w / 2 - 15, 34, 5);
+        c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(-hw + 2, -hd + 70); c.lineTo(hw - 2, -hd + 70);
+        c.moveTo(-hw + 2, -hd + 82); c.lineTo(hw - 2, -hd + 82);
+        c.lineWidth = 0.9; c.stroke();
+      }
+    }
+
+    function drawTableDetail(c, item, { hw, hd }) {
+      c.strokeStyle = 'rgba(139, 111, 78, 0.30)';
+      c.lineWidth = 0.8;
+      c.strokeRect(-hw + 5, -hd + 5, Math.max(2, item.w - 10), Math.max(2, item.d - 10));
+    }
+
+    function drawClosetDetail(c, item, { hw, hd, strokeColor }) {
+      c.strokeStyle = 'rgba(68, 64, 60, 0.25)';
+      c.lineWidth = 0.9;
+      c.beginPath();
+      c.moveTo(-hw + 6, -hd + 6); c.lineTo(hw - 6, hd - 10);
+      c.moveTo(hw - 6, -hd + 6); c.lineTo(-hw + 6, hd - 10);
+      c.stroke();
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 2;
+      strokeLine(c, -hw, hd - 3, hw, hd - 3);
+    }
+
+    function drawCommodeDetail(c, item, { hw, hd, strokeColor }) {
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 1.6;
+      strokeLine(c, -hw, hd - 3, hw, hd - 3);
+      c.fillStyle = strokeColor;
+      c.beginPath();
+      c.arc(-hw * 0.45, hd + 1.5, 1.8, 0, Math.PI * 2);
+      c.arc(hw * 0.45, hd + 1.5, 1.8, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    function drawArmchairDetail(c, item, { hw, hd, hasHardCollision, hasAmberWarning, strokeColor }) {
+      // Star base
+      c.save();
+      c.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+      c.lineWidth = 1.2;
+      const starR = Math.min(hw, hd) * 0.9;
+      for (let k = 0; k < 5; k++) {
+        const a = (k * Math.PI * 2) / 5 - Math.PI / 2;
+        strokeLine(c, 0, 4, Math.cos(a) * starR, 4 + Math.sin(a) * starR);
+      }
+      c.restore();
+
+      // Backrest
+      c.fillStyle = hasHardCollision ? '#fca5a5' : (hasAmberWarning ? '#fde68a' : '#fb923c');
+      c.strokeStyle = strokeColor;
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.roundRect(-hw + 4, -hd + 4, Math.max(4, item.w - 8), Math.min(22, item.d * 0.32), [12, 12, 5, 5]);
+      c.fill(); c.stroke();
+    }
+
+    function drawItemSelectionOutline(c, item, { hasHardCollision, isLocked }) {
+      c.save();
+      c.strokeStyle = hasHardCollision ? '#dc2626' : (isLocked ? '#d97706' : '#0f172a');
+      c.lineWidth = 1.8;
+      c.setLineDash([4, 3]);
+      traceItemShapePath(c, item, 3);
+      c.stroke();
+      c.restore();
+    }
+
+    /** Upright (counter-rotated) name + dimensions pill, with a subtle lock badge. */
+    function drawItemLabel(c, item, { hw, hd, hasHardCollision, isLocked }) {
+      c.save();
+      c.globalAlpha = 1;
+
+      // Nudge the label onto the widest part of irregular shapes
+      let labelOffX = 0, labelOffY = 0;
+      if (item.shape === 'lshape') labelOffY = -hd + (item.mainD || item.d * 0.55) / 2 + 2;
+      else if (item.shape === 'triangle') { labelOffX = -hw * 0.35; labelOffY = -hd * 0.35; }
+      else if (item.shape === 'semicircle') labelOffY = -hd + item.d * 0.42;
+
+      c.translate(labelOffX, labelOffY);
+      c.rotate(degToRad(-(item.rot || 0)));
+
+      const isSmall = Math.min(item.w, item.d) < 42;
+      const labelTitle = isLocked ? `🔒 ${item.name}` : item.name;
+      const dimText = formatItemDims(item);
+      const fontSizeTitle = isSmall ? 7 : 8.6;
+      const fontSizeDim = isSmall ? 6.2 : 7.3;
+      const titleFont = `600 ${fontSizeTitle}px ${FONT_SANS}`;
+      const dimFont = `500 ${fontSizeDim}px ${FONT_MONO}`;
+
+      c.font = titleFont;
+      const w1 = c.measureText(labelTitle).width;
+      c.font = dimFont;
+      const w2 = c.measureText(dimText).width;
+      const pillW = Math.max(w1, w2) + 8;
+      const pillH = fontSizeTitle + fontSizeDim + 6;
+
+      c.fillStyle = isLocked ? 'rgba(254, 243, 199, 0.94)' : 'rgba(255, 255, 255, 0.88)';
+      c.beginPath();
+      c.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 3);
+      c.fill();
+      if (isLocked) {
+        c.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+        c.lineWidth = 0.8;
+        c.stroke();
+      }
+
+      c.fillStyle = hasHardCollision ? '#b91c1c' : (isLocked ? '#92400e' : '#0f172a');
+      c.font = titleFont;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(labelTitle, 0, -fontSizeDim * 0.52);
+
+      c.fillStyle = '#475569';
+      c.font = dimFont;
+      c.fillText(dimText, 0, fontSizeTitle * 0.62);
+      c.restore();
+    }
+
+    // ---- 7f. Wall-distance guides ---------------------------------------------
+    function drawGuideSegment(c, x1, y1, x2, y2, distVal) {
+      if (distVal < 1) return;
+      strokeLine(c, x1, y1, x2, y2);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const label = `${distVal} cm`;
+      c.save();
+      c.setLineDash([]);
+      c.font = `600 7.8px ${FONT_MONO}`;
+      const tw = c.measureText(label).width + 6;
+      c.fillStyle = '#2563eb';
+      c.beginPath(); c.roundRect(mx - tw / 2, my - 6, tw, 12, 3); c.fill();
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(label, mx, my + 0.5);
+      c.restore();
+    }
+
+    function drawWallGuides(c, item) {
+      const aabb = getItemAABB(item);
+      const midX = Math.max(10, Math.min(ROOM.width - 10, (aabb.minX + aabb.maxX) / 2));
+      const midY = Math.max(10, Math.min(ROOM.totalHeight - 10, (aabb.minY + aabb.maxY) / 2));
+
+      // The nearest right/bottom wall depends on whether the item sits in the niche
+      const rightWallX = midY > ROOM.mainHeight ? ROOM.nicheWidth : ROOM.width;
+      const bottomWallY = midX <= ROOM.nicheWidth ? ROOM.totalHeight : ROOM.mainHeight;
+
+      c.save();
+      c.strokeStyle = '#2563eb';
+      c.lineWidth = 1;
+      c.setLineDash([3, 3]);
+
+      if (aabb.minX >= 0) drawGuideSegment(c, 0, midY, aabb.minX, midY, Math.round(aabb.minX));
+      if (aabb.maxX <= rightWallX) drawGuideSegment(c, aabb.maxX, midY, rightWallX, midY, Math.round(rightWallX - aabb.maxX));
+      if (aabb.minY >= 0) drawGuideSegment(c, midX, 0, midX, aabb.minY, Math.round(aabb.minY));
+      if (aabb.maxY <= bottomWallY) drawGuideSegment(c, midX, aabb.maxY, midX, bottomWallY, Math.round(bottomWallY - aabb.maxY));
+      c.restore();
+    }
+
+    // ---- 7g. On-object controls -----------------------------------------------
+    /**
+     * Computes world-space positions and constant screen-pixel radii (~28px buttons)
+     * for on-object controls attached to the selected furniture item.
+     * - Unlocked: ↺ (-90°), ⟳ (rotate handle), ↻ (+90°), 🔓 (lock)
+     * - Locked: ONLY 🔒 (unlock) centered on the stem
+     */
+    function getOnObjectControlPositions(item, currentScale = state.scale) {
+      const s = Math.max(0.2, currentScale);
+      const hd = item.d / 2;
+      const rowY = -hd - CONTROL_STEM_PX / s;
+      const spacing = CONTROL_SPACING_PX / s;
+      const stemStart = localToWorld(item, 0, -hd);
+
+      if (isItemEffectivelyLocked(item)) {
+        const layer = getLayer(item.layerId);
+        return {
+          locked: true,
+          lockedByLayer: Boolean(layer && layer.locked && !item.locked),
+          stemStart,
+          lockBtn: localToWorld(item, 0, rowY),
+          btnRadiusCm: 14 / s,
+          hitRadiusPx: CONTROL_HIT_RADIUS_PX
+        };
+      }
+
+      return {
+        locked: false,
+        lockedByLayer: false,
+        stemStart,
+        rotLeft: localToWorld(item, -spacing, rowY),
+        handle: localToWorld(item, 0, rowY),
+        rotRight: localToWorld(item, spacing, rowY),
+        lockBtn: localToWorld(item, spacing * 2, rowY),
+        handleRadiusCm: 14 / s,
+        btnRadiusCm: 13.5 / s,
+        hitRadiusPx: CONTROL_HIT_RADIUS_PX
+      };
+    }
+
+    const CONTROL_BUTTON_STYLES = {
+      primary: { bg: '#0f172a', hoverBg: '#1d4ed8', activeBg: '#2563eb', border: '#ffffff', fg: '#ffffff', lineWidth: 2 },
+      locked: { bg: '#d97706', hoverBg: '#b45309', border: '#ffffff', fg: '#ffffff', lineWidth: 2 },
+      unlockAction: { bg: '#ffffff', hoverBg: '#f1f5f9', border: '#475569', fg: '#0f172a', lineWidth: 1.5 },
+      secondary: { bg: '#ffffff', hoverBg: '#e2e8f0', border: '#334155', fg: '#0f172a', lineWidth: 1.5 }
+    };
+
+    /** One round control button; `inv` (1/scale) keeps it a constant size on screen. */
+    function drawControlButton(c, inv, pos, radiusCm, symbol, styleType, isHovered, isActive = false) {
+      const style = CONTROL_BUTTON_STYLES[styleType];
+
+      c.save();
+      c.translate(pos.x, pos.y);
+      c.shadowColor = 'rgba(15, 23, 42, 0.25)';
+      c.shadowBlur = 6 * inv;
+      c.shadowOffsetY = 2 * inv;
+
+      c.fillStyle = (isActive && style.activeBg) || (isHovered ? style.hoverBg : style.bg);
+      c.strokeStyle = style.border;
+      c.lineWidth = style.lineWidth * inv;
+
+      c.beginPath();
+      c.arc(0, 0, radiusCm, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.shadowColor = 'transparent';
+      c.fillStyle = style.fg;
+      c.font = `700 ${13 * inv}px ${FONT_SANS}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(symbol, 0, 0.5 * inv);
+      c.restore();
+    }
+
+    /** Live floating degree badge shown above the handle while rotating. */
+    function drawRotationBadge(c, inv, handlePos) {
+      c.save();
+      const badgeText = `${Math.round(state.rotateLiveDeg)}°`;
+      c.translate(handlePos.x, handlePos.y - 26 * inv);
+      c.font = `700 ${11 * inv}px ${FONT_MONO}`;
+      const tw = c.measureText(badgeText).width + 12 * inv;
+      const th = 20 * inv;
+      c.fillStyle = '#2563eb';
+      c.beginPath();
+      c.roundRect(-tw / 2, -th / 2, tw, th, 6 * inv);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(badgeText, 0, 0.5 * inv);
+      c.restore();
+    }
+
+    function drawOnObjectControls(c, item, currentScale) {
+      const ctrl = getOnObjectControlPositions(item, currentScale);
+      const inv = 1 / Math.max(0.2, currentScale);
+      const isRotating = state.rotatingId === item.id;
+      const hovered = (name) => state.hoverControl === name;
+
+      c.save();
+
+      // Stem connecting top-center of object to primary control
+      const stemEnd = ctrl.locked ? ctrl.lockBtn : ctrl.handle;
+      c.strokeStyle = ctrl.locked ? '#d97706' : (isRotating ? '#2563eb' : '#1e293b');
+      c.lineWidth = 1.6 * inv;
+      c.setLineDash([4 * inv, 3 * inv]);
+      strokeLine(c, ctrl.stemStart.x, ctrl.stemStart.y, stemEnd.x, stemEnd.y);
+      c.setLineDash([]);
+
+      if (ctrl.locked) {
+        // Locked state: ONLY the active 🔒 Unlock button is shown
+        drawControlButton(c, inv, ctrl.lockBtn, ctrl.btnRadiusCm, '🔒', 'locked', hovered('lock'));
+      } else {
+        // Unlocked state: ↺ (-90°), ⟳ (rotate handle), ↻ (+90°), and 🔓 (lock)
+        drawControlButton(c, inv, ctrl.rotLeft, ctrl.btnRadiusCm, '↺', 'secondary', hovered('rotLeft'));
+        drawControlButton(c, inv, ctrl.rotRight, ctrl.btnRadiusCm, '↻', 'secondary', hovered('rotRight'));
+        drawControlButton(c, inv, ctrl.lockBtn, ctrl.btnRadiusCm, '🔓', 'unlockAction', hovered('lock'));
+        drawControlButton(c, inv, ctrl.handle, ctrl.handleRadiusCm, '⟳', 'primary', hovered('handle'), isRotating);
+
+        if (isRotating && state.rotateLiveDeg !== null) drawRotationBadge(c, inv, ctrl.handle);
+      }
+
+      c.restore();
+    }
+
+    // =========================================================================
+    // 8. UNIFIED POINTER & KEYBOARD INTERACTION (CONTROLS, DRAG, PAN, PINCH-TO-ZOOM)
+    // =========================================================================
+
+    // ---- 8a. Hit-testing & item actions ---------------------------------------
+    function getPointerCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+    }
+
+    // Hit-test priority for the unlocked control row: [control type, position key]
+    const CONTROL_HIT_ORDER = [
+      ['handle', 'handle'],
+      ['rotLeft', 'rotLeft'],
+      ['rotRight', 'rotRight'],
+      ['lock', 'lockBtn']
+    ];
+
+    function hitTestOnObjectControls(roomPos) {
+      const sel = getSelectedItem();
+      if (!sel || !isItemEffectivelyVisible(sel)) return null;
+
+      const ctrl = getOnObjectControlPositions(sel, state.scale);
+      const isHit = (pt) => Math.hypot(roomPos.x - pt.x, roomPos.y - pt.y) * state.scale <= ctrl.hitRadiusPx;
+
+      if (ctrl.locked) {
+        return isHit(ctrl.lockBtn) ? { type: 'lock', item: sel } : null;
+      }
+      for (const [type, key] of CONTROL_HIT_ORDER) {
+        if (isHit(ctrl[key])) return { type, item: sel };
+      }
+      return null;
+    }
+
+    function pickTopmostItemAt(px, py) {
+      const ordered = getRenderOrderedItems().reverse();
+      for (const item of ordered) {
+        if (isPointInItem(px, py, item)) return item;
+      }
+      return null;
+    }
+
+    function toggleItemLock(item) {
+      if (!item) return;
+      const layer = getLayer(item.layerId);
+      if (layer && layer.locked && !item.locked) {
+        showToast(`Layer "${layer.name}" is locked — unlock it in Settings`);
+        return;
+      }
+      item.locked = !item.locked;
+      state.draggingId = null;
+      state.rotatingId = null;
+      state.rotateLiveDeg = null;
+      syncAllUI();
+      render();
+      showToast(item.locked ? `Locked "${item.name}"` : `Unlocked "${item.name}"`);
+    }
+
+    function rotateItem(item, deltaDeg) {
+      if (!item || isItemEffectivelyLocked(item)) return;
+      item.rot = normalizeDeg(item.rot + deltaDeg);
+      commitItemChange(item);
+    }
+
+    /** Applies grid snapping (by bounding-box corner) and then magnetic wall snapping. */
+    function applySnapping(item) {
+      if (state.gridSnapSize > 0) {
+        const g = state.gridSnapSize;
+        const aabbBefore = getItemAABB(item);
+        item.x += (Math.round(aabbBefore.minX / g) * g - aabbBefore.minX);
+        item.y += (Math.round(aabbBefore.minY / g) * g - aabbBefore.minY);
+      }
+
+      if (state.wallSnap) {
+        const t = WALL_SNAP_THRESHOLD;
+        const aabb = getItemAABB(item);
+        if (Math.abs(aabb.minX) < t) item.x -= aabb.minX;
+        else if (Math.abs(ROOM.width - aabb.maxX) < t) item.x += (ROOM.width - aabb.maxX);
+        else if (aabb.maxY > ROOM.mainHeight && Math.abs(ROOM.nicheWidth - aabb.maxX) < t) {
+          item.x += (ROOM.nicheWidth - aabb.maxX);
+        }
+
+        if (Math.abs(aabb.minY) < t) item.y -= aabb.minY;
+        else if (aabb.maxX > ROOM.nicheWidth && Math.abs(ROOM.mainHeight - aabb.maxY) < t) {
+          item.y += (ROOM.mainHeight - aabb.maxY);
+        } else if (aabb.maxX <= ROOM.nicheWidth + t && Math.abs(ROOM.totalHeight - aabb.maxY) < t) {
+          item.y += (ROOM.totalHeight - aabb.maxY);
+        }
+      }
+    }
+
+    // ---- 8b. Gesture helpers --------------------------------------------------
+    function capturePointer(e) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function beginGrab(e) {
+      canvas.style.cursor = 'grabbing';
+      capturePointer(e);
+    }
+
+    function beginPan(e, sx, sy) {
+      state.isPanning = true;
+      state.panStart = { x: sx - state.panX, y: sy - state.panY };
+      beginGrab(e);
+    }
+
+    function beginRotate(e, item, roomPos) {
+      state.rotatingId = item.id;
+      state.rotateStartAngle = Math.atan2(roomPos.y - item.y, roomPos.x - item.x);
+      state.rotateInitialRot = item.rot || 0;
+      state.rotateLiveDeg = state.rotateInitialRot;
+      beginGrab(e);
+      render();
+    }
+
+    /** Distance and midpoint of the two active touch pointers. */
+    function getPinchMetrics() {
+      const pts = Array.from(state.activePointers.values());
+      return {
+        dist: Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy),
+        midX: (pts[0].sx + pts[1].sx) / 2,
+        midY: (pts[0].sy + pts[1].sy) / 2
+      };
+    }
+
+    // ---- 8c. Pointer handlers -------------------------------------------------
+    function handlePointerDown(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const { sx, sy } = getPointerCanvasPos(e);
+      state.activePointers.set(e.pointerId, { sx, sy });
+
+      // Multi-touch Pinch-to-Zoom Initiation
+      if (state.activePointers.size === 2) {
+        state.pinchState = {
+          startDist: Math.max(10, getPinchMetrics().dist),
+          startZoom: state.zoom
+        };
+        state.draggingId = null;
+        state.rotatingId = null;
+        state.isPanning = false;
+        return;
+      }
+
+      const roomPos = screenToRoom(sx, sy);
+
+      // Space+drag forces pan
+      if (state.spaceDown) {
+        beginPan(e, sx, sy);
+        return;
+      }
+
+      // Priority 1: On-object controls (↺, ⟳, ↻, 🔓/🔒) ALWAYS intercept first
+      const ctrlHit = hitTestOnObjectControls(roomPos);
+      if (ctrlHit) {
+        e.preventDefault();
+        switch (ctrlHit.type) {
+          case 'lock': toggleItemLock(ctrlHit.item); break;
+          case 'rotLeft': rotateItem(ctrlHit.item, -90); break;
+          case 'rotRight': rotateItem(ctrlHit.item, 90); break;
+          case 'handle': beginRotate(e, ctrlHit.item, roomPos); break;
+        }
+        return;
+      }
+
+      // Priority 2: Furniture body selection (locked items ARE selectable so user can tap 🔒 to unlock)
+      const hitItem = pickTopmostItemAt(roomPos.x, roomPos.y);
+      if (hitItem) {
+        state.selectedId = hitItem.id;
+        if (!isItemEffectivelyLocked(hitItem)) {
+          state.draggingId = hitItem.id;
+          state.dragOffset = { x: roomPos.x - hitItem.x, y: roomPos.y - hitItem.y };
+          beginGrab(e);
+        }
+      } else {
+        // Priority 3: Empty space pan & deselect
+        state.selectedId = null;
+        beginPan(e, sx, sy);
+      }
+      updateCanvasOverlays();
+      render();
+    }
+
+    function handlePointerMove(e) {
+      const { sx, sy } = getPointerCanvasPos(e);
+
+      if (state.activePointers.has(e.pointerId)) {
+        state.activePointers.set(e.pointerId, { sx, sy });
+      }
+
+      // Active 2-finger pinch-to-zoom
+      if (state.activePointers.size === 2 && state.pinchState) {
+        e.preventDefault();
+        const { dist, midX, midY } = getPinchMetrics();
+        setZoom(state.pinchState.startZoom * (dist / state.pinchState.startDist), midX, midY);
+        return;
+      }
+
+      if (state.isPanning) {
+        e.preventDefault();
+        state.panX = sx - state.panStart.x;
+        state.panY = sy - state.panStart.y;
+        computeTransform();
+        render();
+        return;
+      }
+
+      const roomPos = screenToRoom(sx, sy);
+
+      // Active rotation handle drag (15° steps, or 1° while holding Shift)
+      if (state.rotatingId) {
+        e.preventDefault();
+        const item = findItem(state.rotatingId);
+        if (!item || isItemEffectivelyLocked(item)) return;
+
+        const currAngle = Math.atan2(roomPos.y - item.y, roomPos.x - item.x);
+        const deltaDeg = ((currAngle - state.rotateStartAngle) * 180) / Math.PI;
+        const rawRot = normalizeDeg(state.rotateInitialRot + deltaDeg);
+        const nextRot = e.shiftKey
+          ? Math.round(rawRot) % 360
+          : (Math.round(rawRot / ROTATE_SNAP_DEG) * ROTATE_SNAP_DEG) % 360;
+
+        item.rot = nextRot;
+        state.rotateLiveDeg = nextRot;
+        commitItemChange(item);
+        return;
+      }
+
+      // Active furniture drag
+      if (state.draggingId) {
+        e.preventDefault();
+        const item = findItem(state.draggingId);
+        if (!item || isItemEffectivelyLocked(item)) return;
+
+        item.x = roomPos.x - state.dragOffset.x;
+        item.y = roomPos.y - state.dragOffset.y;
+        applySnapping(item);
+        commitItemChange(item);
+        return;
+      }
+
+      // Hover cursor & control highlight
+      if (state.activeTab === 'planner' && e.target === canvas) {
+        updateHoverFeedback(roomPos);
+      }
+    }
+
+    function updateHoverFeedback(roomPos) {
+      if (state.spaceDown) {
+        canvas.style.cursor = 'grab';
+        return;
+      }
+      const ctrlHit = hitTestOnObjectControls(roomPos);
+      const nextHover = ctrlHit ? ctrlHit.type : null;
+      if (nextHover !== state.hoverControl) {
+        state.hoverControl = nextHover;
+        render();
+      }
+      if (ctrlHit) {
+        canvas.style.cursor = ctrlHit.type === 'handle' ? 'grab' : 'pointer';
+        return;
+      }
+      const hit = pickTopmostItemAt(roomPos.x, roomPos.y);
+      canvas.style.cursor = hit ? (isItemEffectivelyLocked(hit) ? 'pointer' : 'grab') : 'move';
+    }
+
+    function handlePointerUp(e) {
+      state.activePointers.delete(e.pointerId);
+      if (state.activePointers.size < 2) state.pinchState = null;
+
+      if (state.draggingId || state.isPanning || state.rotatingId) {
+        state.draggingId = null;
+        state.isPanning = false;
+        state.rotatingId = null;
+        state.rotateLiveDeg = null;
+        canvas.style.cursor = 'default';
+        try { if (e && e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        updateCanvasOverlays();
+        render();
+      }
+    }
+
+    function handleWheel(e) {
+      e.preventDefault();
+      const { sx, sy } = getPointerCanvasPos(e);
+      const delta = e.deltaY < 0 ? ZOOM_WHEEL_STEP : -ZOOM_WHEEL_STEP;
+      setZoom(state.zoom + delta, sx, sy);
+    }
+
+    // ---- 8d. Keyboard shortcuts -----------------------------------------------
+    // Arrow keys nudge by 1 cm (5 cm with Shift): [axis, direction]
+    const NUDGE_KEYS = {
+      ArrowLeft: ['x', -1],
+      ArrowRight: ['x', 1],
+      ArrowUp: ['y', -1],
+      ArrowDown: ['y', 1]
+    };
+
+    function handleKeyDown(e) {
+      if (state.activeTab !== 'planner') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (e.code === 'Space') {
+        state.spaceDown = true;
+        canvas.style.cursor = 'grab';
+        e.preventDefault();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        state.selectedId = null;
+        updateCanvasOverlays();
+        render();
+        return;
+      }
+
+      const item = getSelectedItem();
+      if (!item || !isItemEffectivelyVisible(item)) return;
+
+      const isLetter = (lower) => e.key === lower || e.key === lower.toUpperCase();
+      if (isLetter('l')) {
+        e.preventDefault();
+        toggleItemLock(item);
+        return;
+      }
+
+      if (isItemEffectivelyLocked(item)) return;
+
+      if (isLetter('r')) {
+        e.preventDefault();
+        rotateItem(item, e.shiftKey ? ROTATE_SNAP_DEG : 90);
+        return;
+      }
+
+      const nudge = NUDGE_KEYS[e.key];
+      if (nudge) {
+        e.preventDefault();
+        const [axis, direction] = nudge;
+        item[axis] += direction * (e.shiftKey ? 5 : 1);
+        commitItemChange(item);
+      }
+    }
+
+    function handleKeyUp(e) {
+      if (e.code === 'Space') {
+        state.spaceDown = false;
+        if (!state.isPanning) canvas.style.cursor = 'default';
+      }
+    }
+
+    // =========================================================================
+    // 9. MINIMAL ON-CANVAS OVERLAYS (STATUS PILL & CONTEXTUAL SELECTION PILL)
+    // =========================================================================
+    const STATUS_STYLES = {
+      free: { dot: 'bg-blue-500', text: 'text-blue-700' },
+      red: { dot: 'bg-red-500 animate-pulse', text: 'text-red-700' },
+      amber: { dot: 'bg-amber-500', text: 'text-amber-700' },
+      clear: { dot: 'bg-emerald-500', text: 'text-emerald-700' }
+    };
+
+    function getLayoutStatus() {
+      if (state.allowOverlapGlobal) return { level: 'free', label: 'Overlap Free' };
+
+      const count = state.warningSummary.length;
+      if (anyCollision('radiator') || anyCollision('overlap') || anyCollision('wall')) {
+        return { level: 'red', label: `${count} Warning${plural(count)}` };
+      }
+      if (anyCollision('doorSwing') || anyCollision('cupboardSwing') || anyCollision('windowSwing')) {
+        return { level: 'amber', label: `${count} Notice${plural(count)}` };
+      }
+      return { level: 'clear', label: 'Clear' };
+    }
+
+    function updateStatusPill() {
+      const { level, label } = getLayoutStatus();
+      const style = STATUS_STYLES[level];
+      const text = $('statusText');
+      $('statusDot').className = `w-2 h-2 rounded-full ${style.dot} shrink-0`;
+      text.className = style.text;
+      text.textContent = label;
+    }
+
+    /** Bottom-left contextual pill (only shown while a visible item is selected). */
+    function updateSelectionPill() {
+      const pill = $('selectedContextPill');
+      const sel = getSelectedItem();
+      if (!sel || !isItemEffectivelyVisible(sel)) {
+        pill.classList.add('hidden');
+        return;
+      }
+      pill.classList.remove('hidden');
+      $('ctxColorDot').style.background = sel.color || '#cbd5e1';
+      $('ctxItemLabel').textContent = `${sel.name} · ${formatItemDims(sel)}`;
+      $('ctxFlipChaiseBtn').classList.toggle('hidden', sel.shape !== 'lshape');
+    }
+
+    function updateCanvasOverlays() {
+      updateStatusPill();
+      updateSelectionPill();
+    }
+
+    function showStatusDetails() {
+      if (state.allowOverlapGlobal) {
+        showToast('Overlap warnings are disabled in Settings.');
+      } else if (state.warningSummary.length === 0) {
+        showToast('Layout is clear — no overlaps or blocked swings.');
+      } else {
+        showToast(state.warningSummary.slice(0, 3).join(' • '));
+      }
+    }
+
+    function flipSelectedChaise() {
+      const sel = getSelectedItem();
+      if (!sel || sel.shape !== 'lshape') return;
+      if (isItemEffectivelyLocked(sel)) {
+        showToast(`"${sel.name}" is locked — click 🔒 to unlock`);
+        return;
+      }
+      sel.chaiseSide = sel.chaiseSide === 'right' ? 'left' : 'right';
+      commitItemChange(sel);
+      showToast(`Flipped chaise to ${sel.chaiseSide}`);
+    }
+
+    // =========================================================================
+    // 10. 3-TAB NAVIGATION SWITCHER
+    // =========================================================================
+    const TABS = {
+      planner: { btnId: 'navTabPlanner', viewId: 'viewRoomPlanner' },
+      csv: { btnId: 'navTabCsv', viewId: 'viewCsvEditor' },
+      settings: { btnId: 'navTabSettings', viewId: 'viewSettings' }
+    };
+    const TAB_BTN_BASE = 'flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition';
+    const TAB_BTN_LAYOUT = 'flex items-center justify-center gap-1.5';
+    const TAB_BTN_ACTIVE = `${TAB_BTN_BASE} bg-slate-900 text-white shadow-sm ${TAB_BTN_LAYOUT}`;
+    const TAB_BTN_INACTIVE = `${TAB_BTN_BASE} text-slate-600 hover:text-slate-900 ${TAB_BTN_LAYOUT}`;
+
+    function switchMainTab(tab, highlightCardId = null) {
+      state.activeTab = tab;
+
+      for (const [key, { btnId, viewId }] of Object.entries(TABS)) {
+        const active = key === tab;
+        $(viewId).classList.toggle('hidden', !active);
+        $(btnId).className = active ? TAB_BTN_ACTIVE : TAB_BTN_INACTIVE;
+      }
+
+      if (tab === 'planner') {
+        updateCollisions();
+        resizeCanvas();
+      } else if (tab === 'csv') {
+        renderCsvCards(highlightCardId);
+        refreshRawCsvTextarea();
+        if (highlightCardId) {
+          setTimeout(() => scrollToCsvCard(highlightCardId), 60);
+        }
+      } else if (tab === 'settings') {
+        syncSettingsUI();
+        renderLayersList();
+        renderLayoutSlots();
+      }
+    }
+
+    // =========================================================================
+    // 11. TAB 2: MOBILE-FRIENDLY CSV EDITOR & RFC 4180 PARSER
+    // =========================================================================
+
+    // ---- 11a. CSV serialization -----------------------------------------------
+    function csvEscape(val) {
+      const s = val === null || val === undefined ? '' : String(val);
+      if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    /** Item values in CSV_HEADERS order. */
+    function itemToCsvRow(it) {
+      return [
+        it.id,
+        it.name,
+        it.shape || 'rect',
+        it.w,
+        it.d,
+        roundTo1(it.x),
+        roundTo1(it.y),
+        roundTo1(it.rot || 0),
+        it.color || '#e2e8f0',
+        it.layerId || 'furniture',
+        it.zIndex || 1,
+        Boolean(it.allowOverlap),
+        Boolean(it.visible),
+        Boolean(it.locked),
+        it.chaiseSide || 'left',
+        it.mainD || Math.round(it.d * 0.55),
+        it.chaiseW || Math.round(it.w * 0.36),
+        it.presetType || 'custom'
+      ];
+    }
+
+    function buildCsvString() {
+      const lines = [CSV_HEADERS.join(',')];
+      for (const it of state.items) {
+        lines.push(itemToCsvRow(it).map(csvEscape).join(','));
+      }
+      return lines.join('\r\n');
+    }
+
+    function refreshRawCsvTextarea() {
+      const ta = $('rawCsvTextarea');
+      if (ta && document.activeElement !== ta) {
+        ta.value = buildCsvString();
+      }
+    }
+
+    function updateItemCountBadges() {
+      $('navCsvCount').textContent = state.items.length;
+      $('csvEditorCount').textContent = state.items.length;
+    }
+
+    function syncAfterCsvCardEdit() {
+      updateCollisions();
+      refreshRawCsvTextarea();
+      updateItemCountBadges();
+    }
+
+    // ---- 11b. Element cards ---------------------------------------------------
+    const CARD_LABEL_CLASS = 'block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1';
+    const CARD_FOCUS_RING = 'focus:outline-none focus:ring-2 focus:ring-slate-400';
+    const CARD_NUMBER_CLASS = 'w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2';
+    const CARD_SELECT_CLASS = 'w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-2';
+    const CARD_HEADER_BTN_CLASS = 'px-2 py-1 rounded-lg text-[11px] font-semibold';
+    const CARD_Z_BTN_CLASS = 'py-2 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+
+    const AMBER_ON = 'bg-amber-500 text-white border-amber-500';
+    const PILL_OFF = 'bg-slate-50 text-slate-600 border-slate-200';
+    const FLAG_PILL_STYLES = {
+      allowOverlap: { on: 'bg-blue-600 text-white border-blue-600', off: PILL_OFF },
+      visible: { on: 'bg-slate-900 text-white border-slate-900', off: 'bg-slate-100 text-slate-400 border-slate-200' },
+      locked: { on: AMBER_ON, off: PILL_OFF }
+    };
+
+    function flagPillClass(flag, isOn) {
+      const style = FLAG_PILL_STYLES[flag];
+      return `py-2 px-1 rounded-lg text-[10px] font-semibold border transition ${isOn ? style.on : style.off}`;
+    }
+
+    function headerLockClass(locked) {
+      return `px-2 py-1 rounded-lg text-xs font-semibold border transition ${locked ? AMBER_ON : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'}`;
+    }
+
+    const lockIcon = (locked) => (locked ? '🔒' : '🔓');
+    const selectedAttr = (isSelected) => (isSelected ? 'selected' : '');
+
+    function optionsHtml(options, selectedValue) {
+      return options
+        .map(([value, label]) => `<option value="${value}" ${selectedAttr(value === selectedValue)}>${label}</option>`)
+        .join('');
+    }
+
+    function layerOptionsHtml(selectedLayerId) {
+      return optionsHtml(state.layers.map(l => [l.id, l.name]), selectedLayerId);
+    }
+
+    /** One labelled grid cell of a card; `control` is the input/select markup. */
+    function cardField(label, control) {
+      return `
+        <div>
+          <label class="${CARD_LABEL_CLASS}">${label}</label>
+          ${control}
+        </div>`;
+    }
+
+    function cardNumberField(label, field, value, attrs) {
+      return cardField(label, `<input data-field="${field}" type="number" ${attrs} value="${value}" class="${CARD_NUMBER_CLASS}" />`);
+    }
+
+    function cardSelectField(label, field, options, extraClass = '') {
+      return cardField(label, `<select data-field="${field}" class="${CARD_SELECT_CLASS}${extraClass}">${options}</select>`);
+    }
+
+    function buildCsvCardHtml(item) {
+      const color = item.color || '#e2e8f0';
+      const escapedName = String(item.name).replace(/"/g, '&quot;');
+      const sizeAttrs = `min="${MIN_ITEM_SIZE}" max="${MAX_ITEM_SIZE}" step="0.5"`;
+      const partAttrs = `min="${MIN_LSHAPE_PART}" max="350" step="0.5"`;
+
+      // Extra rows that only exist for L-shapes: Main Depth | Chaise Width, Chaise Side | Z-Order
+      const lShapeRows = item.shape !== 'lshape' ? '' : `
+        ${cardNumberField('Main Depth (cm)', 'mainD', item.mainD || Math.round(item.d * 0.55), partAttrs)}
+        ${cardNumberField('Chaise Width (cm)', 'chaiseW', item.chaiseW || Math.round(item.w * 0.36), partAttrs)}
+        ${cardSelectField('Chaise Side', 'chaiseSide', optionsHtml([['left', 'Left'], ['right', 'Right']], item.chaiseSide === 'right' ? 'right' : 'left'))}
+        ${cardField('Z-Order', `
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-z="up" type="button" class="${CARD_Z_BTN_CLASS}">▲ Up</button>
+            <button data-z="down" type="button" class="${CARD_Z_BTN_CLASS}">▼ Down</button>
+          </div>`)}`;
+
+      return `
+        <div class="px-3.5 py-2.5 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span data-hdr="dot" class="w-3.5 h-3.5 rounded-full border border-slate-400 shrink-0" style="background:${item.color}"></span>
+            <span data-hdr="name" class="text-xs font-bold text-slate-800 truncate">${item.name}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-act="lock" type="button" class="${headerLockClass(item.locked)}" title="Toggle Lock">${lockIcon(item.locked)}</button>
+            <button data-act="dup" type="button" class="${CARD_HEADER_BTN_CLASS} bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition">Duplicate</button>
+            <button data-act="del" type="button" class="${CARD_HEADER_BTN_CLASS} bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Delete</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 grid grid-cols-2 gap-2">
+          ${cardField('Name', `<input data-field="name" type="text" value="${escapedName}" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 ${CARD_FOCUS_RING}" />`)}
+          ${cardSelectField('Shape', 'shape', optionsHtml(SHAPE_OPTIONS, item.shape), ` ${CARD_FOCUS_RING}`)}
+
+          ${cardNumberField('Width (cm)', 'w', item.w, sizeAttrs)}
+          ${cardNumberField('Depth (cm)', 'd', item.d, sizeAttrs)}
+
+          ${cardNumberField('X (cm)', 'x', roundTo1(item.x), 'step="1"')}
+          ${cardNumberField('Y (cm)', 'y', roundTo1(item.y), 'step="1"')}
+
+          ${cardNumberField('Rotation (°)', 'rot', Math.round(item.rot || 0), 'min="0" max="359" step="1"')}
+          ${cardSelectField('Layer', 'layerId', layerOptionsHtml(item.layerId))}
+
+          ${cardField('Color', `
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+              <input data-field="color" type="color" value="${color}" class="w-7 h-6 p-0 bg-transparent border-0 cursor-pointer shrink-0" />
+              <span data-hdr="hex" class="text-[11px] font-mono-tech text-slate-600 uppercase truncate">${color}</span>
+            </div>`)}
+          ${cardField('Flags', `
+            <div class="grid grid-cols-3 gap-1">
+              <button data-pill="allowOverlap" type="button" class="${flagPillClass('allowOverlap', item.allowOverlap)}">Overlap</button>
+              <button data-pill="visible" type="button" class="${flagPillClass('visible', item.visible)}">Visible</button>
+              <button data-pill="locked" type="button" class="${flagPillClass('locked', item.locked)}">Locked</button>
+            </div>`)}
+          ${lShapeRows}
+        </div>
+      `;
+    }
+
+    // Numeric card inputs: values below `min` are ignored while typing.
+    const CARD_NUMERIC_FIELDS = [
+      { field: 'w', min: MIN_ITEM_SIZE, transform: (v) => Math.min(MAX_ITEM_SIZE, v) },
+      { field: 'd', min: MIN_ITEM_SIZE, transform: (v) => Math.min(MAX_ITEM_SIZE, v) },
+      { field: 'x' },
+      { field: 'y' },
+      { field: 'rot', transform: normalizeDeg },
+      { field: 'mainD', min: MIN_LSHAPE_PART, clamp: false, lShapeOnly: true },
+      { field: 'chaiseW', min: MIN_LSHAPE_PART, clamp: false, lShapeOnly: true }
+    ];
+
+    function duplicateItem(item) {
+      const copy = {
+        ...item,
+        id: makeElementId(100),
+        name: item.name + ' (Copy)',
+        x: item.x + 15,
+        y: item.y + 15,
+        zIndex: getNextZIndex(item.layerId),
+        locked: false
+      };
+      clampItemToWorkspace(copy);
+      state.items.push(copy);
+      syncAfterCsvCardEdit();
+      renderCsvCards(copy.id);
+      scrollToCsvCard(copy.id);
+      showToast(`Duplicated "${item.name}"`);
+    }
+
+    function deleteItem(item) {
+      const idx = state.items.findIndex(i => i.id === item.id);
+      if (idx === -1) return;
+      const removedName = state.items[idx].name;
+      state.items.splice(idx, 1);
+      if (state.selectedId === item.id) state.selectedId = null;
+      syncAfterCsvCardEdit();
+      renderCsvCards();
+      showToast(`Deleted "${removedName}"`);
+    }
+
+    function bindCsvCardEvents(card, item) {
+      const q = (selector) => card.querySelector(selector);
+      const on = (selector, type, handler) => q(selector).addEventListener(type, handler);
+      const isL = item.shape === 'lshape';
+
+      // Header actions
+      const syncLockButtons = () => {
+        const headerBtn = q('[data-act="lock"]');
+        headerBtn.textContent = lockIcon(item.locked);
+        headerBtn.className = headerLockClass(item.locked);
+        q('[data-pill="locked"]').className = flagPillClass('locked', item.locked);
+      };
+      const toggleLock = () => {
+        item.locked = !item.locked;
+        syncLockButtons();
+        syncAfterCsvCardEdit();
+      };
+      on('[data-act="lock"]', 'click', toggleLock);
+      on('[data-pill="locked"]', 'click', toggleLock);
+      on('[data-act="dup"]', 'click', () => duplicateItem(item));
+      on('[data-act="del"]', 'click', () => deleteItem(item));
+
+      // Text, select & color fields
+      on('[data-field="name"]', 'input', (e) => {
+        item.name = e.target.value || 'Unnamed';
+        q('[data-hdr="name"]').textContent = item.name;
+        syncAfterCsvCardEdit();
+      });
+      on('[data-field="shape"]', 'change', (e) => {
+        item.shape = e.target.value;
+        syncAfterCsvCardEdit();
+        renderCsvCards(item.id);
+      });
+      on('[data-field="layerId"]', 'change', (e) => {
+        item.layerId = e.target.value;
+        item.zIndex = getNextZIndex(item.layerId);
+        syncAfterCsvCardEdit();
+      });
+      on('[data-field="color"]', 'input', (e) => {
+        item.color = e.target.value;
+        q('[data-hdr="dot"]').style.background = item.color;
+        q('[data-hdr="hex"]').textContent = item.color;
+        syncAfterCsvCardEdit();
+      });
+
+      // Numeric fields
+      for (const { field, min = -Infinity, transform = (v) => v, clamp = true, lShapeOnly = false } of CARD_NUMERIC_FIELDS) {
+        if (lShapeOnly && !isL) continue;
+        on(`[data-field="${field}"]`, 'input', (e) => {
+          const v = parseFloat(e.target.value);
+          if (!isFinite(v) || v < min) return;
+          item[field] = transform(v);
+          if (clamp) clampItemToWorkspace(item);
+          syncAfterCsvCardEdit();
+        });
+      }
+
+      // Flag pills (the "locked" pill shares toggleLock above)
+      for (const flag of ['allowOverlap', 'visible']) {
+        const pill = q(`[data-pill="${flag}"]`);
+        pill.addEventListener('click', () => {
+          item[flag] = !item[flag];
+          pill.className = flagPillClass(flag, item[flag]);
+          syncAfterCsvCardEdit();
+        });
+      }
+
+      // L-shape only controls
+      if (isL) {
+        on('[data-field="chaiseSide"]', 'change', (e) => {
+          item.chaiseSide = e.target.value === 'right' ? 'right' : 'left';
+          syncAfterCsvCardEdit();
+        });
+        for (const direction of ['up', 'down']) {
+          on(`[data-z="${direction}"]`, 'click', () => {
+            shiftItemZ(item, direction);
+            syncAfterCsvCardEdit();
+            showToast(`Moved "${item.name}" ${direction} in layer`);
+          });
+        }
+      }
+    }
+
+    function renderCsvCards(highlightId = null) {
+      const grid = $('csvCardsGrid');
+      updateItemCountBadges();
+      grid.innerHTML = '';
+
+      if (state.items.length === 0) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">No elements yet. Tap <strong>+ Add Element</strong> to create one or load a CSV file.</div>';
+        return;
+      }
+
+      for (const item of state.items) {
+        const card = document.createElement('div');
+        card.dataset.cardId = item.id;
+        card.className = `bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition ${highlightId === item.id ? 'card-highlight' : ''}`;
+        card.innerHTML = buildCsvCardHtml(item);
+        bindCsvCardEvents(card, item);
+        grid.appendChild(card);
+      }
+    }
+
+    function scrollToCsvCard(cardId) {
+      const el = document.querySelector(`[data-card-id="${cardId}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function addElementFromCsvTab() {
+      const newItem = createItem({
+        id: makeElementId(),
+        name: `New Element ${state.items.length + 1}`,
+        x: Math.round(ROOM.width / 2),
+        y: Math.round(ROOM.mainHeight / 2),
+        zIndex: getNextZIndex('furniture'),
+        mainD: 33,
+        chaiseW: 30
+      });
+      state.items.push(newItem);
+      state.selectedId = newItem.id;
+      syncAfterCsvCardEdit();
+      renderCsvCards(newItem.id);
+      scrollToCsvCard(newItem.id);
+      showToast(`Added "${newItem.name}"`);
+    }
+
+    // ---- 11c. CSV export & import ---------------------------------------------
+    function exportElementsCSV() {
+      try {
+        const csvText = buildCsvString();
+        const blob = new Blob(['﻿' + csvText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'room_elements.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Saved ${state.items.length} elements to room_elements.csv`);
+      } catch (_) {
+        showToast('CSV export failed');
+      }
+    }
+
+    /** RFC 4180 parser: quoted fields, escaped quotes, CRLF/LF/CR line endings. Blank rows are dropped. */
+    function parseCSV(text) {
+      const clean = text.replace(/^﻿/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      const endField = () => { row.push(field); field = ''; };
+      const endRow = () => { endField(); rows.push(row); row = []; };
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') endField();
+          else if (ch === '\r' && next === '\n') { endRow(); i++; }
+          else if (ch === '\n' || ch === '\r') endRow();
+          else field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) endRow();
+      return rows.filter(r => r.some(cell => cell.trim() !== ''));
+    }
+
+    function parseBool(v, fallback = false) {
+      if (v === undefined || v === null || v === '') return fallback;
+      const s = String(v).trim().toLowerCase();
+      if (['true', '1', 'yes', 'y'].includes(s)) return true;
+      if (['false', '0', 'no', 'n'].includes(s)) return false;
+      return fallback;
+    }
+
+    /** Layers referenced by an imported CSV are created on the fly (on top of the stack). */
+    function ensureLayerExists(layerId) {
+      if (state.layers.some(l => l.id === layerId)) return;
+      state.layers.unshift(createLayer(layerId, layerId.charAt(0).toUpperCase() + layerId.slice(1)));
+    }
+
+    /** Builds a sanitized item from one CSV data row; `get(column)` returns the trimmed cell text. */
+    function csvRowToItem(get, rowNumber, existingIds) {
+      const num = (column) => parseFloat(get(column));
+      const sizeOr = (raw, fallback) => (isFinite(raw) && raw >= MIN_ITEM_SIZE ? Math.min(MAX_ITEM_SIZE, raw) : fallback);
+      const partOr = (raw, fallback) => (isFinite(raw) && raw >= MIN_LSHAPE_PART ? raw : fallback);
+
+      const w = sizeOr(num('w'), 80);
+      const d = sizeOr(num('d'), 60);
+      const rawX = num('x');
+      const rawY = num('y');
+      const rawRot = num('rot');
+
+      let shape = get('shape') || 'rect';
+      if (shape === 'rounded') shape = 'roundedRect';
+      if (!VALID_SHAPES.has(shape)) shape = 'rect';
+
+      const layerId = get('layerId') || 'furniture';
+      ensureLayerExists(layerId);
+
+      let id = get('id') || ('csv_' + Date.now() + '_' + rowNumber);
+      if (existingIds.has(id)) id = id + '_' + Date.now() + '_' + rowNumber;
+      existingIds.add(id);
+
+      const rawColor = get('color');
+
+      return createItem({
+        id,
+        name: get('name') || `Element ${rowNumber}`,
+        shape,
+        w,
+        d,
+        x: isFinite(rawX) ? rawX : ROOM.width / 2,
+        y: isFinite(rawY) ? rawY : ROOM.mainHeight / 2,
+        rot: isFinite(rawRot) ? normalizeDeg(rawRot) : 0,
+        color: /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#dbeafe',
+        layerId,
+        zIndex: parseInt(get('zIndex'), 10) || rowNumber,
+        allowOverlap: parseBool(get('allowOverlap'), false),
+        visible: parseBool(get('visible'), true),
+        locked: parseBool(get('locked'), false),
+        chaiseSide: get('chaiseSide') === 'right' ? 'right' : 'left',
+        mainD: partOr(num('mainD'), Math.round(d * 0.55)),
+        chaiseW: partOr(num('chaiseW'), Math.round(w * 0.36)),
+        presetType: get('presetType') || 'custom'
+      });
+    }
+
+    function importElementsFromCSVText(text) {
+      try {
+        const rows = parseCSV(text);
+        if (rows.length < 2) {
+          showToast('CSV is empty or missing data rows');
+          return;
+        }
+
+        const header = rows[0].map(h => h.trim().toLowerCase());
+        const modeEl = document.querySelector('input[name="csvImportMode"]:checked');
+        const mode = modeEl ? modeEl.value : 'replace';
+
+        const imported = [];
+        const existingIds = new Set(mode === 'append' ? state.items.map(i => i.id) : []);
+
+        for (let r = 1; r < rows.length; r++) {
+          const cells = rows[r];
+          const get = (column) => {
+            const idx = header.indexOf(column.toLowerCase());
+            return idx >= 0 && idx < cells.length ? cells[idx].trim() : '';
+          };
+          const item = csvRowToItem(get, r, existingIds);
+          clampItemToWorkspace(item);
+          imported.push(item);
+        }
+
+        if (imported.length === 0) {
+          showToast('No valid elements found in CSV');
+          return;
+        }
+
+        if (mode === 'replace') {
+          state.items = imported;
+          state.selectedId = null;
+        } else {
+          state.items.push(...imported);
+          state.selectedId = imported[imported.length - 1].id;
+        }
+
+        updateCollisions();
+        syncAllUI();
+        if (state.activeTab === 'planner') render();
+        showToast(`Loaded ${imported.length} element${plural(imported.length)} (${mode === 'replace' ? 'Replaced' : 'Appended'})`);
+      } catch (_) {
+        showToast('Failed to parse CSV');
+      }
+    }
+
+    function copyRawCsv() {
+      const ta = $('rawCsvTextarea');
+      ta.value = buildCsvString();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied CSV to clipboard');
+      } catch (_) {
+        showToast('Could not copy CSV');
+      }
+    }
+
+    function toggleRawCsvPanel() {
+      const panel = $('rawCsvPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) refreshRawCsvTextarea();
+    }
+
+    function handleCsvFileChosen(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => importElementsFromCSVText(String(ev.target.result || ''));
+      reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
+    }
+
+    // =========================================================================
+    // 12. TAB 3: SETTINGS (SNAPPING, RULES, OVERLAYS, LAYERS, SHAPES, SLOTS)
+    // =========================================================================
+
+    // ---- 12a. Toggles & segmented controls ------------------------------------
+    // Checkbox settings: [element id, state key, whether a change affects collisions]
+    const SETTING_TOGGLES = [
+      ['setWallSnap', 'wallSnap', false],
+      ['setWallGuides', 'showWallGuides', false],
+      ['setGridAndScale', 'showGridAndScale', false],
+      ['setCrossLayer', 'crossLayerCollision', true],
+      ['setShowDoorSwing', 'showDoorSwing', false],
+      ['setShowWinSwings', 'showWindowSwings', false],
+      ['setShowCupboardDoors', 'showCupboardDoors', false],
+      ['setShowFurnClearances', 'showFurnClearances', false]
+    ];
+
+    const SEGMENT_ACTIVE = 'bg-slate-900 text-white shadow-sm';
+    const SEGMENT_INACTIVE = 'text-slate-600 hover:text-slate-900';
+
+    function segmentClass(padding, active, activeClasses = SEGMENT_ACTIVE) {
+      return `${padding} rounded-md text-xs font-semibold transition ${active ? activeClasses : SEGMENT_INACTIVE}`;
+    }
+
+    function syncSettingsUI() {
+      document.querySelectorAll('[data-grid-snap]').forEach(btn => {
+        const active = state.gridSnapSize === parseInt(btn.dataset.gridSnap, 10);
+        btn.className = segmentClass('px-2.5 py-1', active);
+      });
+
+      document.querySelectorAll('[data-overlap-mode]').forEach(btn => {
+        const isAllow = btn.dataset.overlapMode === 'allow';
+        const active = state.allowOverlapGlobal === isAllow;
+        btn.className = segmentClass('px-3 py-1', active, `shadow-sm ${isAllow ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'}`);
+      });
+
+      document.querySelectorAll('[data-door-hinge]').forEach(btn => {
+        btn.className = segmentClass('px-3 py-1', state.doorHinge === btn.dataset.doorHinge);
+      });
+
+      for (const [id, key] of SETTING_TOGGLES) {
+        $(id).checked = state[key];
+      }
+    }
+
+    // ---- 12b. Layers manager --------------------------------------------------
+    const LAYER_SWATCH_STYLES = {
+      dashed: 'border-dashed border-slate-500 bg-purple-100',
+      rug: 'border-amber-500 bg-amber-100'
+    };
+
+    function moveLayer(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.layers.length) return;
+      [state.layers[target], state.layers[idx]] = [state.layers[idx], state.layers[target]];
+      renderLayersList();
+    }
+
+    function buildLayerCardHtml(layer, idx, itemCount) {
+      const opacityPct = Math.round(layer.opacity * 100);
+      const swatch = LAYER_SWATCH_STYLES[layer.style] || 'border-slate-500 bg-slate-200';
+      const canDelete = !layer.builtIn && itemCount === 0;
+      const iconBtn = 'p-1 rounded hover:bg-slate-200';
+
+      return `
+        <div class="flex items-center justify-between gap-1.5 mb-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-sm border shrink-0 ${swatch}"></span>
+            <span class="text-xs font-bold text-slate-800 truncate">${layer.name}</span>
+            <span class="px-1.5 rounded-full bg-white border border-slate-200 text-slate-600 font-mono-tech text-[10px]">${itemCount}</span>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button data-act="up" ${idx === 0 ? 'disabled' : ''} class="${iconBtn} text-slate-600 disabled:opacity-30 text-[10px]" title="Move layer up">▲</button>
+            <button data-act="down" ${idx === state.layers.length - 1 ? 'disabled' : ''} class="${iconBtn} text-slate-600 disabled:opacity-30 text-[10px]" title="Move layer down">▼</button>
+            <button data-act="lock" class="${iconBtn} text-xs" title="Lock layer">${lockIcon(layer.locked)}</button>
+            <button data-act="vis" class="${iconBtn} text-xs" title="Toggle visibility">${layer.visible ? '👁️' : '🚫'}</button>
+            ${canDelete ? '<button data-act="del" class="p-1 rounded hover:bg-red-100 text-red-600 text-xs font-bold">✕</button>' : ''}
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-slate-500">Opacity</span>
+          <input data-act="opacity" type="range" min="15" max="100" value="${opacityPct}" class="flex-1 h-1 bg-slate-200 rounded-lg cursor-pointer" />
+          <span class="text-[10px] font-mono-tech text-slate-600 w-7 text-right">${opacityPct}%</span>
+        </div>
+      `;
+    }
+
+    function bindLayerCardEvents(card, layer, idx) {
+      const on = (action, type, handler) => {
+        const el = card.querySelector(`[data-act="${action}"]`);
+        if (el) el.addEventListener(type, handler);
+      };
+
+      on('up', 'click', () => moveLayer(idx, -1));
+      on('down', 'click', () => moveLayer(idx, 1));
+      on('lock', 'click', () => {
+        layer.locked = !layer.locked;
+        renderLayersList();
+      });
+      on('vis', 'click', () => {
+        layer.visible = !layer.visible;
+        updateCollisions();
+        renderLayersList();
+      });
+      on('opacity', 'input', (e) => {
+        layer.opacity = parseInt(e.target.value, 10) / 100;
+        e.target.nextElementSibling.textContent = `${e.target.value}%`;
+      });
+      // The delete button only exists for empty custom layers
+      on('del', 'click', () => {
+        state.layers = state.layers.filter(l => l.id !== layer.id);
+        renderLayersList();
+      });
+    }
+
+    function renderLayersList() {
+      const container = $('layersList');
+      $('layerCountBadge').textContent = state.layers.length;
+      $('addLayer').innerHTML = layerOptionsHtml('furniture');
+
+      container.innerHTML = '';
+      state.layers.forEach((layer, idx) => {
+        const count = state.items.filter(i => i.layerId === layer.id).length;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl border transition ${layer.visible ? 'bg-slate-50 border-slate-200' : 'bg-slate-100/80 border-slate-200 opacity-65'}`;
+        card.innerHTML = buildLayerCardHtml(layer, idx, count);
+        bindLayerCardEvents(card, layer, idx);
+        container.appendChild(card);
+      });
+    }
+
+    function handleNewLayerSubmit(e) {
+      e.preventDefault();
+      const input = $('newLayerName');
+      const name = input.value.trim();
+      if (!name) return;
+      state.layers.unshift(createLayer('layer_' + Date.now(), name));
+      input.value = '';
+      renderLayersList();
+      showToast(`Created layer "${name}"`);
+    }
+
+    // ---- 12c. Custom shapes & quick presets -----------------------------------
+    function addItemToRoom(cfg) {
+      const targetLayer = getLayer(cfg.layerId);
+      const w = Number(cfg.w) || 80;
+      const d = Number(cfg.d) || 60;
+      const newItem = createItem({
+        id: makeElementId(),
+        name: cfg.name || 'New Shape',
+        shape: cfg.shape || 'rect',
+        w,
+        d,
+        x: ROOM.width / 2,
+        y: ROOM.mainHeight / 2,
+        color: cfg.color || '#dbeafe',
+        layerId: targetLayer.id,
+        zIndex: getNextZIndex(targetLayer.id),
+        allowOverlap: Boolean(cfg.allowOverlap),
+        chaiseSide: cfg.chaiseSide || 'left',
+        mainD: Number(cfg.mainD) || Math.round(d * 0.55),
+        chaiseW: Number(cfg.chaiseW) || Math.round(w * 0.36),
+        presetType: cfg.presetType || 'custom'
+      });
+      if (!targetLayer.visible) targetLayer.visible = true;
+      clampItemToWorkspace(newItem);
+      state.items.push(newItem);
+      state.selectedId = newItem.id;
+      updateCollisions();
+      syncAllUI();
+      showToast(`Added "${newItem.name}" to Room Planner`);
+    }
+
+    function renderQuickPresets() {
+      const grid = $('quickPresetsGrid');
+      grid.innerHTML = '';
+      for (const p of QUICK_PRESETS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-2 rounded-xl border border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-left transition flex flex-col gap-0.5';
+        const dim = p.shape === 'circle' ? `Ø ${p.w} cm` : `${p.w}×${p.d} cm`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full border border-slate-400 shrink-0" style="background:${p.color}"></span>
+            <span class="text-[11px] font-bold text-slate-800 truncate">${p.name}</span>
+          </div>
+          <span class="text-[10px] font-mono-tech text-slate-500">${dim}</span>
+        `;
+        btn.addEventListener('click', () => addItemToRoom(p));
+        grid.appendChild(btn);
+      }
+    }
+
+    function handleAddShapeSubmit(e) {
+      e.preventDefault();
+      addItemToRoom({
+        name: $('addName').value.trim() || 'Custom Shape',
+        shape: $('addShape').value,
+        w: parseFloat($('addW').value) || 80,
+        d: parseFloat($('addD').value) || 60,
+        color: $('addColor').value,
+        layerId: $('addLayer').value
+      });
+      $('addName').value = '';
+    }
+
+    // ---- 12d. Layout slots, reset & PNG export --------------------------------
+    function readLayoutSlot(slot) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PREFIX + slot);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLayoutSlot(slot) {
+      try {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEY_PREFIX + slot, JSON.stringify({
+          savedAt: timeStr,
+          doorHinge: state.doorHinge,
+          allowOverlapGlobal: state.allowOverlapGlobal,
+          crossLayerCollision: state.crossLayerCollision,
+          layers: state.layers,
+          items: state.items
+        }));
+        renderLayoutSlots();
+        showToast(`Saved layout to Slot ${slot}`);
+      } catch (_) {
+        showToast('Could not save to local storage');
+      }
+    }
+
+    function loadLayoutSlot(slot) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PREFIX + slot);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items)) return;
+
+        state.items = parsed.items;
+        if (Array.isArray(parsed.layers) && parsed.layers.length) state.layers = parsed.layers;
+        state.doorHinge = parsed.doorHinge === 'right' ? 'right' : 'left';
+        state.allowOverlapGlobal = Boolean(parsed.allowOverlapGlobal);
+        state.crossLayerCollision = Boolean(parsed.crossLayerCollision);
+        state.selectedId = null;
+        updateCollisions();
+        syncAllUI();
+        showToast(`Loaded Slot ${slot}`);
+      } catch (_) {
+        showToast('Failed to load slot');
+      }
+    }
+
+    function renderLayoutSlots() {
+      const container = $('layoutSlots');
+      container.innerHTML = '';
+      for (let slot = 1; slot <= LAYOUT_SLOT_COUNT; slot++) {
+        const saved = readLayoutSlot(slot);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800">Slot ${slot}</div>
+            <div class="text-[11px] text-slate-500 truncate">${saved ? `Saved ${saved.savedAt} (${saved.items.length} items)` : 'Empty'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-save="${slot}" type="button" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg transition">Save</button>
+            <button data-load="${slot}" type="button" ${saved ? '' : 'disabled'} class="px-3 py-1.5 text-xs font-semibold rounded-lg transition ${saved ? 'bg-slate-900 hover:bg-slate-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Load</button>
+          </div>
+        `;
+        row.querySelector(`[data-save="${slot}"]`).addEventListener('click', () => saveLayoutSlot(slot));
+        row.querySelector(`[data-load="${slot}"]`).addEventListener('click', () => loadLayoutSlot(slot));
+        container.appendChild(row);
+      }
+    }
+
+    function resetToDefaultLayout() {
+      state.layers = createDefaultLayers();
+      state.items = createDefaultItems();
+      state.selectedId = null;
+      state.doorHinge = 'left';
+      state.allowOverlapGlobal = false;
+      state.crossLayerCollision = false;
+      fitRoomView();
+      updateCollisions();
+      syncAllUI();
+      showToast('Reset to default 8-element layout');
+    }
+
+    function exportPNG() {
+      try {
+        const totalW = ROOM.width + EXPORT_PAD.left + EXPORT_PAD.right;
+        const totalH = ROOM.totalHeight + EXPORT_PAD.top + EXPORT_PAD.bottom;
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = Math.round(totalW * EXPORT_SCALE);
+        offCanvas.height = Math.round(totalH * EXPORT_SCALE);
+        render({
+          target: offCanvas.getContext('2d'),
+          scale: EXPORT_SCALE,
+          originX: EXPORT_PAD.left * EXPORT_SCALE,
+          originY: EXPORT_PAD.top * EXPORT_SCALE,
+          isExport: true
+        });
+        const link = document.createElement('a');
+        link.download = 'room-layout-schematic.png';
+        link.href = offCanvas.toDataURL('image/png');
+        link.click();
+        showToast('Exported high-resolution PNG');
+      } catch (_) {
+        showToast('PNG export failed');
+      }
+    }
+
+    // ---- 12e. Cross-tab UI sync -----------------------------------------------
+    function syncAllUI() {
+      $('navCsvCount').textContent = state.items.length;
+      updateCanvasOverlays();
+      syncSettingsUI();
+      renderLayersList();
+      if (state.activeTab === 'csv') {
+        renderCsvCards();
+        refreshRawCsvTextarea();
+      }
+    }
+
+    // =========================================================================
+    // 13. EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      const onClick = (id, handler) => $(id).addEventListener('click', handler);
+
+      // Canvas pointer, wheel & keyboard
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerUp);
+      window.addEventListener('pointercancel', handlePointerUp);
+      canvas.addEventListener('wheel', handleWheel, { passive: false });
+      window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keyup', handleKeyUp);
+      window.addEventListener('resize', resizeCanvas);
+
+      // On-canvas overlays
+      onClick('statusPillBtn', showStatusDetails);
+      onClick('ctxFlipChaiseBtn', flipSelectedChaise);
+      onClick('ctxEditBtn', () => switchMainTab('csv', state.selectedId));
+
+      // Tab navigation
+      for (const [tab, { btnId }] of Object.entries(TABS)) {
+        onClick(btnId, () => switchMainTab(tab));
+      }
+
+      // Zoom bar
+      $('zoomSlider').addEventListener('input', (e) => setZoom(parseInt(e.target.value, 10) / 100));
+      onClick('btnZoomIn', () => setZoom(state.zoom + ZOOM_BUTTON_STEP));
+      onClick('btnZoomOut', () => setZoom(state.zoom - ZOOM_BUTTON_STEP));
+      onClick('btnZoomFit', fitRoomView);
+
+      // CSV tab
+      const csvFileInput = $('csvFileInput');
+      onClick('csvBtnAddTop', addElementFromCsvTab);
+      onClick('csvBtnAddBottom', addElementFromCsvTab);
+      onClick('csvBtnSave', exportElementsCSV);
+      onClick('csvBtnLoad', () => csvFileInput.click());
+      onClick('csvBtnToggleRaw', toggleRawCsvPanel);
+      onClick('btnCopyRawCsv', copyRawCsv);
+      onClick('btnApplyRawCsv', () => importElementsFromCSVText($('rawCsvTextarea').value));
+      csvFileInput.addEventListener('change', handleCsvFileChosen);
+
+      // Settings: segmented controls
+      document.querySelectorAll('[data-grid-snap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gridSnapSize = parseInt(btn.dataset.gridSnap, 10);
+          syncSettingsUI();
+        });
+      });
+      document.querySelectorAll('[data-overlap-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.allowOverlapGlobal = btn.dataset.overlapMode === 'allow';
+          syncSettingsUI();
+          updateCollisions();
+        });
+      });
+      document.querySelectorAll('[data-door-hinge]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.doorHinge = btn.dataset.doorHinge;
+          syncSettingsUI();
+          updateCollisions();
+        });
+      });
+
+      // Settings: checkbox toggles
+      for (const [id, key, affectsCollisions] of SETTING_TOGGLES) {
+        $(id).addEventListener('change', (e) => {
+          state[key] = e.target.checked;
+          if (affectsCollisions) updateCollisions();
+        });
+      }
+
+      // Settings: forms & actions
+      $('newLayerForm').addEventListener('submit', handleNewLayerSubmit);
+      $('addShapeForm').addEventListener('submit', handleAddShapeSubmit);
+      onClick('btnResetLayout', resetToDefaultLayout);
+      onClick('btnExportPNG', exportPNG);
+    }
+
+    // =========================================================================
+    // 14. INITIALIZATION
+    // =========================================================================
+    bindEvents();
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuickPresets();
+      updateCollisions();
+      syncAllUI();
+      renderLayoutSlots();
+      resizeCanvas();
+    });
+  </script>
+</body>
+</html>
