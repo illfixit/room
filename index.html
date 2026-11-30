@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2D Room Layout Planner — 4.23 × 3.94 m + Niche</title>
+  <title>2D Room Layout Planner</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,7 +52,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ======================================================================= -->
-  <!-- SLIM TOP NAVIGATION BAR (~48px) WITH 3-TAB SWITCHER                     -->
+  <!-- SLIM TOP NAVIGATION BAR (~48px) WITH 4-TAB SWITCHER                     -->
   <!-- ======================================================================= -->
   <header class="sticky top-0 z-30 h-12 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm flex items-center px-2.5 sm:px-4">
     <div class="w-full max-w-[1680px] mx-auto flex items-center justify-between gap-2">
@@ -66,26 +66,30 @@
         <span class="text-xs font-bold text-slate-800 tracking-tight">Room Planner</span>
       </div>
 
-      <!-- Centered 3-Tab Switcher -->
+      <!-- Centered 4-Tab Switcher -->
       <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90 w-full md:w-auto justify-center" aria-label="Main Tabs">
-        <button id="navTabPlanner" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 12h16M12 4v16" /></svg>
-          <span>Room Planner</span>
+        <button id="navTabPlanner" type="button" class="flex-1 md:flex-initial px-2 sm:px-4 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm flex items-center justify-center gap-1.5">
+          <svg class="hidden sm:block w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 12h16M12 4v16" /></svg>
+          <span class="sm:hidden">Planner</span><span class="hidden sm:inline">Room Planner</span>
         </button>
-        <button id="navTabCsv" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-          <span>CSV Editor</span>
+        <button id="navTabArch" type="button" class="flex-1 md:flex-initial px-2 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <svg class="hidden sm:block w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V4h10v6h6v10H4zM4 14h5M14 10v4" /></svg>
+          <span class="sm:hidden">Walls</span><span class="hidden sm:inline">Architecture</span>
+        </button>
+        <button id="navTabCsv" type="button" class="flex-1 md:flex-initial px-2 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <svg class="hidden sm:block w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <span>Editor</span>
           <span id="navCsvCount" class="px-1.5 py-0.2 rounded-full bg-slate-200/90 text-slate-700 font-mono-tech text-[10px]">8</span>
         </button>
-        <button id="navTabSettings" type="button" class="flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        <button id="navTabSettings" type="button" class="flex-1 md:flex-initial px-2 sm:px-4 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+          <svg class="hidden sm:block w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
           <span>Settings</span>
         </button>
       </nav>
 
       <!-- Compact Room Dimension Readout (Desktop) -->
-      <div class="hidden md:flex items-center text-[11px] font-mono-tech text-slate-500 shrink-0">
-        4.23 × 3.94 m + Niche
+      <div id="roomReadout" class="hidden md:flex items-center text-[11px] font-mono-tech text-slate-500 shrink-0">
+        4.23 × 4.40 m
       </div>
     </div>
   </header>
@@ -94,7 +98,7 @@
   <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
 
   <!-- ======================================================================= -->
-  <!-- TAB 1: ULTRA-CLEAN ROOM PLANNER (SCHEME DIRECTLY BELOW TAB SWITCHER)    -->
+  <!-- TABS 1 + 2: ROOM PLANNER & ARCHITECTURE PLANNER (SHARED CANVAS)         -->
   <!-- ======================================================================= -->
   <main id="viewRoomPlanner" class="w-full p-1.5 sm:p-2 flex-1">
     <div id="canvasContainer" class="relative w-full h-[calc(100vh-56px)] min-h-[500px] bg-[#f4f2ec] rounded-2xl border border-slate-300/90 shadow-md overflow-hidden select-none">
@@ -103,7 +107,7 @@
       <!-- Top-Left Subtle Room Area & Live Status Pill -->
       <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none max-w-[calc(100%-24px)]">
         <button id="statusPillBtn" type="button" class="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/92 backdrop-blur-md text-slate-700 border border-slate-200/90 shadow-sm hover:bg-white transition" title="Click for layout status details">
-          <span class="font-mono-tech text-slate-500">≈ 17.3 m²</span>
+          <span id="roomAreaText" class="font-mono-tech text-slate-500">≈ 17.3 m²</span>
           <span class="w-px h-3 bg-slate-200"></span>
           <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
           <span id="statusText" class="text-emerald-700">Clear</span>
@@ -122,12 +126,49 @@
         </button>
       </div>
 
+      <!-- Architecture Tab: Add-Element Toolbar (below the status pill) -->
+      <div id="archToolbar" class="hidden absolute top-12 left-3 z-10 max-w-[calc(100%-24px)] flex flex-wrap items-center gap-1.5">
+        <button data-arch-add="wall" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 hover:bg-slate-700 text-white shadow-sm transition">+ Wall</button>
+        <button data-arch-add="window" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 hover:bg-white text-slate-800 border border-slate-200 shadow-sm transition">+ Window</button>
+        <button data-arch-add="door" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 hover:bg-white text-slate-800 border border-slate-200 shadow-sm transition">+ Door</button>
+        <button data-arch-add="radiator" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 hover:bg-white text-slate-800 border border-slate-200 shadow-sm transition">+ Heating</button>
+        <button data-arch-add="cupboard" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 hover:bg-white text-slate-800 border border-slate-200 shadow-sm transition">+ Cupboard</button>
+        <button data-arch-add="outlets" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 hover:bg-white text-slate-800 border border-slate-200 shadow-sm transition">+ Outlets</button>
+        <button id="archResetBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 shadow-sm transition">Reset Room</button>
+      </div>
+
+      <!-- Architecture Tab: Selected-Element Property Panel (above the zoom bar on phones, top-right on wide screens) -->
+      <div id="archPanel" class="hidden absolute bottom-14 left-3 lg:bottom-auto lg:left-auto lg:top-3 lg:right-3 z-10 w-[calc(100%-24px)] max-w-md lg:w-80 bg-white/95 backdrop-blur-md p-2.5 rounded-2xl border border-slate-200/90 shadow-md">
+        <div id="archHint" class="text-[11px] text-slate-600">
+          Tap a wall, window or door to edit it. Drag to move, drag the round end handles to resize.
+        </div>
+        <div id="archFields" class="hidden space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="archKindBadge" class="px-2 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wide shrink-0">Wall</span>
+            <input id="archName" type="text" class="flex-1 min-w-[7rem] text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+            <button id="archRotateBtn" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition shrink-0" title="Rotate 90°">↻ 90°</button>
+            <button id="archHingeBtn" type="button" class="hidden px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition shrink-0" title="Flip hinge side">Hinge</button>
+            <button id="archFlipBtn" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition shrink-0" title="Flip to the other side of the wall">Flip</button>
+            <button id="archDupBtn" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition shrink-0" title="Duplicate">Copy</button>
+            <button id="archDelBtn" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition shrink-0" title="Delete">✕</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <label class="block"><span class="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Length</span><input id="archW" type="number" step="1" min="5" class="w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Depth</span><input id="archD" type="number" step="1" min="2" class="w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">X</span><input id="archX" type="number" step="1" class="w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Y</span><input id="archY" type="number" step="1" class="w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5" /></label>
+            <label class="block"><span class="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Rot °</span><input id="archRot" type="number" step="1" class="w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5" /></label>
+          </div>
+        </div>
+      </div>
+
       <!-- Bottom-Right Floating Zoom Control Bar -->
       <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200/90 shadow-md">
         <button id="btnZoomOut" type="button" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center transition" title="Zoom out">−</button>
-        <input id="zoomSlider" type="range" min="50" max="250" step="5" value="100" class="w-20 sm:w-28 h-1.5 bg-slate-200 rounded-lg cursor-pointer" title="Zoom schematic (50%–250%)" />
+        <input id="zoomSlider" type="range" min="50" max="400" step="5" value="100" class="w-16 sm:w-28 h-1.5 bg-slate-200 rounded-lg cursor-pointer" title="Zoom schematic (50%–400%)" />
         <button id="btnZoomIn" type="button" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center transition" title="Zoom in">+</button>
         <span id="zoomReadout" class="text-[11px] font-mono-tech font-semibold text-slate-700 w-9 text-right">100%</span>
+        <span id="snapReadout" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-mono-tech font-semibold text-slate-600 whitespace-nowrap" title="Active grid snap">⊞ 5 cm</span>
         <div class="h-4 w-px bg-slate-200"></div>
         <button id="btnZoomFit" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold transition" title="Reset zoom & center room">Fit</button>
       </div>
@@ -135,7 +176,7 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- TAB 2: MOBILE-FRIENDLY CSV EDITOR                                       -->
+  <!-- TAB 3: MOBILE-FRIENDLY ELEMENT EDITOR (CSV)                             -->
   <!-- ======================================================================= -->
   <section id="viewCsvEditor" class="hidden w-full px-3 sm:px-5 py-4 flex-1">
     <div class="max-w-[1400px] mx-auto space-y-4">
@@ -144,8 +185,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h2 class="text-sm font-bold text-slate-800">CSV Element Editor</h2>
-            <p class="text-[11px] text-slate-500">Live two-way sync with the 2D Room Planner schematic.</p>
+            <h2 class="text-sm font-bold text-slate-800">Element Editor</h2>
+            <p class="text-[11px] text-slate-500">Live two-way sync with the Room Planner. Saved CSV files also include the walls, windows and doors.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button id="csvBtnAddTop" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-700 text-white shadow-sm transition">
@@ -211,7 +252,7 @@
   </section>
 
   <!-- ======================================================================= -->
-  <!-- TAB 3: SETTINGS (ALL TOOLS, LAYERS, OVERLAYS, PRESETS & EXPORTS)        -->
+  <!-- TAB 4: SETTINGS (ALL TOOLS, LAYERS, OVERLAYS, PRESETS & EXPORTS)        -->
   <!-- ======================================================================= -->
   <section id="viewSettings" class="hidden w-full px-3 sm:px-5 py-4 flex-1">
     <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-start pb-6">
@@ -224,10 +265,15 @@
         </div>
         <div class="space-y-2.5">
           <!-- Grid Snap Segmented Control -->
-          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <span class="text-xs font-semibold text-slate-700">Grid Snap</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-700">Grid Snap</div>
+              <div class="text-[11px] text-slate-500">Auto follows the zoom: 10 cm zoomed out, 5 cm normal, 1 cm zoomed in</div>
+            </div>
             <div class="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
               <button data-grid-snap="0" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Off</button>
+              <button data-grid-snap="auto" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Auto</button>
+              <button data-grid-snap="1" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">1 cm</button>
               <button data-grid-snap="5" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">5 cm</button>
               <button data-grid-snap="10" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">10 cm</button>
             </div>
@@ -236,7 +282,7 @@
           <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
             <div>
               <div class="text-xs font-semibold text-slate-700">Wall Snap</div>
-              <div class="text-[11px] text-slate-500">Magnetically snap edges to all L-shaped room walls</div>
+              <div class="text-[11px] text-slate-500">Magnetically snap furniture edges to the room walls</div>
             </div>
             <input id="setWallSnap" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
           </label>
@@ -252,7 +298,7 @@
           <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
             <div>
               <div class="text-xs font-semibold text-slate-700">Show Grid, Dimensions &amp; Scale Bar</div>
-              <div class="text-[11px] text-slate-500">Display 10/50 cm grid, exterior CAD dimensions &amp; 1.00 m bar</div>
+              <div class="text-[11px] text-slate-500">Display the zoom-dependent grid, exterior CAD dimensions &amp; 1.00 m bar</div>
             </div>
             <input id="setGridAndScale" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
           </label>
@@ -291,28 +337,20 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div>
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">3. Room Overlays &amp; Architecture</h2>
-          <p class="text-[11px] text-slate-500">Toggle door hinge side and architectural clearance arcs.</p>
+          <p class="text-[11px] text-slate-500">Toggle clearance arcs. Walls, windows, doors and hinge sides are edited in the Architecture tab.</p>
         </div>
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <span class="text-xs font-semibold text-slate-700">Door Hinge Side (100 cm Door)</span>
-            <div class="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
-              <button data-door-hinge="left" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Left</button>
-              <button data-door-hinge="right" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Right</button>
-            </div>
-          </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-              <span class="text-xs font-semibold text-slate-700">Door Swing (100 cm)</span>
+              <span class="text-xs font-semibold text-slate-700">Door Swings</span>
               <input id="setShowDoorSwing" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
             </label>
             <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-              <span class="text-xs font-semibold text-slate-700">Window Swings (2× 73 cm)</span>
+              <span class="text-xs font-semibold text-slate-700">Window Swings</span>
               <input id="setShowWinSwings" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
             </label>
             <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-              <span class="text-xs font-semibold text-slate-700">Cupboard Doors (98 cm)</span>
+              <span class="text-xs font-semibold text-slate-700">Cupboard Doors</span>
               <input id="setShowCupboardDoors" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
             </label>
             <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
@@ -400,7 +438,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3.5">
         <div>
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">6. Layouts &amp; Export</h2>
-          <p class="text-[11px] text-slate-500">Save up to 3 layouts locally, reset defaults, or export a high-res PNG.</p>
+          <p class="text-[11px] text-slate-500">Save up to 3 layouts (furniture + room) locally, reset defaults, or export a high-res PNG.</p>
         </div>
 
         <div id="layoutSlots" class="space-y-2"></div>
@@ -427,46 +465,47 @@
   <script>
     /**
      * 2D Architectural Schematic Room Layout Planner
-     * - 3 Top-Level Tabs: Room Planner (ultra-clean full-height canvas), CSV Editor (mobile cards), Settings.
+     * - 4 Top-Level Tabs: Room Planner (furniture), Architecture (walls, windows, doors), Editor (cards + CSV), Settings.
+     * - The room is data: walls, windows, doors and fixtures are elements in the same CSV format as furniture
+     *   (layerId "architecture", presetType = kind). The floor outline, dimensions and collisions derive from them.
      * - On-Object Controls: Rotate Handle (15° snap / 1° Shift), ↺ (-90°), ↻ (+90°), and 🔓/🔒 Lock toggle.
-     * - Exact L-shaped room: 423 × 394 cm + 138 × 46 cm bottom-left door niche (≈ 17.3 m²).
+     * - Zoom-dependent grid & snapping: 10 cm zoomed out, 5 cm at normal zoom, 1 cm zoomed in.
      * - 6 geometric shapes with exact rotated hit-testing and SAT collision detection.
      *
      * Code map:
-     *   1. Constants            6. Viewport (zoom + pan)      11. CSV editor tab
-     *   2. Defaults & presets   7. Canvas rendering           12. Settings tab
-     *   3. State & utilities    8. Pointer & keyboard input   13. Event bindings
-     *   4. Layers & stacking    9. On-canvas overlays         14. Initialization
-     *   5. Geometry & collision 10. Tab navigation
+     *   1. Constants              6. Viewport, zoom & grid       11. Tab navigation
+     *   2. Defaults & presets     7. Canvas rendering            12. Editor tab (cards + CSV)
+     *   3. State & utilities      8. Pointer & keyboard input    13. Settings tab
+     *   4. Layers & stacking      9. Architecture planner        14. Event bindings
+     *   5. Geometry & collision  10. On-canvas overlays          15. Initialization
      */
 
     // =========================================================================
     // 1. CONSTANTS
     // =========================================================================
 
-    // Exact room geometry (1:1 cm scale)
-    const ROOM = {
-      width: 423,
-      mainHeight: 394,
-      nicheWidth: 138,
-      nicheDepth: 46,
-      totalHeight: 440,
-      wallThickness: 14,
+    // Default wall thickness (cm). Walls are stored by centreline, so the default room's
+    // walls sit half a thickness outside its 423 × 394 cm interior (+ 138 × 46 cm door niche).
+    const WALL_T = 14;
 
-      cupboard: { x: 10, y: 0, w: 98, d: 6, doorRadius: 49, label: 'Cupboard 98 cm' },
-      outlets: { x: 110, y: 0, w: 25, label: '3x outlets' },
-      window: {
-        x: 123,
-        w: 165,
-        nicheDepth: 20,
-        sillDepth: 6,
-        paneWidth: 73,
-        leftPaneX: 132.5,
-        rightPaneX: 205.5
-      },
-      radiator: { x: 138, y: 0, w: 135, h: 18, label: 'Heating 135 cm' },
-      door: { w: 100, y: 440 }
+    // Architecture elements share the furniture CSV format: layerId is 'architecture' and
+    // presetType holds the kind. w = length along the wall, d = depth across it.
+    const ARCH_LAYER_ID = 'architecture';
+    const ARCH_KINDS = {
+      wall: { label: 'Wall', name: 'Wall', w: 200, d: WALL_T },
+      window: { label: 'Window', name: 'Window', w: 120, d: 20 },
+      door: { label: 'Door', name: 'Door', w: 90, d: WALL_T },
+      radiator: { label: 'Heating', name: 'Heating', w: 100, d: 18 },
+      cupboard: { label: 'Cupboard', name: 'Cupboard', w: 98, d: 6 },
+      outlets: { label: 'Outlets', name: '3x outlets', w: 25, d: 8.6 }
     };
+    const MIN_ARCH_LENGTH = 5;
+    const MAX_ARCH_LENGTH = 3000;
+    const MIN_ARCH_DEPTH = 2;
+    const MAX_ARCH_DEPTH = 300;
+    const WALL_JOIN_TOL = 6;       // wall ends closer than this (cm) form a corner
+    const FLOOR_TOUCH_TOL = 0.3;   // furniture must reach this far into the room to count as inside
+    const WINDOW_SILL_DEPTH = 6;
 
     // Workspace padding around the room (cm) on screen and in the PNG export
     const PAD = { top: 106, right: 125, bottom: 92, left: 120 };
@@ -476,7 +515,10 @@
 
     // Interaction tuning
     const ZOOM_MIN = 0.5;
-    const ZOOM_MAX = 2.5;
+    const ZOOM_MAX = 4;
+    const ZOOM_COARSE_BELOW = 0.8; // auto grid: below 80% zoom -> 10 cm
+    const ZOOM_FINE_FROM = 1.6;    // auto grid: from 160% zoom -> 1 cm (5 cm in between)
+    const MIN_GRID_SPACING_PX = 2.5;
     const ZOOM_BUTTON_STEP = 0.15;
     const ZOOM_WHEEL_STEP = 0.1;
     const ROTATE_SNAP_DEG = 15;
@@ -486,6 +528,20 @@
     const CONTROL_SPACING_PX = 34;
     const CONTROL_HIT_RADIUS_PX = 20;
     const TOAST_DURATION_MS = 2600;
+
+    // Architecture tab
+    const ARCH_MODE_FURNITURE_ALPHA = 0.35;
+    const ARCH_HANDLE_RADIUS_PX = 7;
+    const ARCH_HANDLE_HIT_PX = 18;
+    const ARCH_HIT_PAD_PX = 10;
+    const ARCH_END_MAGNET = 10;       // cm: a dragged wall end clicks onto another wall's end
+    const ARCH_WALL_ATTACH_DIST = 45; // cm: windows/doors/fixtures jump onto a wall this close
+    const ARCH_AXIS_LOCK_DEG = 5;
+
+    // Exterior dimension lines (cm outside the wall / opening)
+    const DIM_WALL_OFFSET = 28;
+    const DIM_WALL_OFFSET_WITH_OPENING = 52;
+    const DIM_OPENING_OFFSET = 18;
 
     // Item size limits (cm)
     const MIN_ITEM_SIZE = 5;
@@ -575,6 +631,39 @@
       return DEFAULT_ITEM_SPECS.map((spec, idx) => createItem({ ...spec, zIndex: idx + 1 }));
     }
 
+    function createArchItem(kind, props = {}) {
+      const spec = ARCH_KINDS[kind];
+      return createItem({
+        name: spec.name, w: spec.w, d: spec.d, color: '#1e293b',
+        layerId: ARCH_LAYER_ID, presetType: kind, ...props
+      });
+    }
+
+    // Default room. Walls run clockwise from the top-left corner and meet at their centreline ends.
+    // Windows, doors and fixtures face the room with their local +y axis; a door's chaiseSide is its hinge end.
+    const DEFAULT_ARCH_SPECS = [
+      ['wall', { id: 'wall_top', name: 'Top wall', w: 437, x: 211.5, y: -7 }],
+      ['wall', { id: 'wall_right', name: 'Right wall', w: 408, x: 430, y: 197, rot: 90 }],
+      ['wall', { id: 'wall_bottom', name: 'Bottom wall', w: 285, x: 287.5, y: 401, rot: 180 }],
+      ['wall', { id: 'wall_niche_side', name: 'Niche side wall', w: 46, x: 145, y: 424, rot: 90 }],
+      ['wall', { id: 'wall_niche_bottom', name: 'Niche bottom wall', w: 152, x: 69, y: 447, rot: 180 }],
+      ['wall', { id: 'wall_left', name: 'Left wall', w: 454, x: -7, y: 220, rot: 270 }],
+      ['window', { id: 'window', name: 'Fensterbank', w: 165, d: 20, x: 205.5, y: -10 }],
+      ['door', { id: 'door', name: 'Door', w: 100, x: 50, y: 447, rot: 180, chaiseSide: 'right' }],
+      ['cupboard', { id: 'cupboard', name: 'Cupboard', w: 98, d: 6, x: 59, y: 3 }],
+      ['outlets', { id: 'outlets', name: '3x outlets', w: 25, d: 8.6, x: 122.5, y: 4.3 }],
+      ['radiator', { id: 'radiator', name: 'Heating', w: 135, d: 18, x: 205.5, y: 9 }]
+    ];
+
+    /** `legacyDoorHinge` restores layouts saved before doors became editable (hinge on the niche wall side). */
+    function createDefaultArch(legacyDoorHinge = 'left') {
+      const arch = DEFAULT_ARCH_SPECS.map(([kind, spec], idx) => createArchItem(kind, { ...spec, zIndex: idx + 1 }));
+      if (legacyDoorHinge === 'right') {
+        Object.assign(arch.find(a => a.id === 'door'), { x: 88, chaiseSide: 'left' });
+      }
+      return arch;
+    }
+
     const QUICK_PRESETS = [
       { name: 'Round Rug', shape: 'circle', w: 160, d: 160, layerId: 'floor', color: '#fef3c7', allowOverlap: false, presetType: 'rug' },
       { name: 'Rect Rug', shape: 'rect', w: 200, d: 140, layerId: 'floor', color: '#e0e7ff', allowOverlap: false, presetType: 'rug' },
@@ -590,9 +679,10 @@
     // 3. APPLICATION STATE & SMALL UTILITIES
     // =========================================================================
     const state = {
-      activeTab: 'planner', // 'planner' | 'csv' | 'settings'
+      activeTab: 'planner', // 'planner' | 'arch' | 'csv' | 'settings'
       layers: createDefaultLayers(),
       items: createDefaultItems(),
+      arch: createDefaultArch(), // walls, windows, doors & fixtures
       selectedId: null,
       draggingId: null,
       dragOffset: { x: 0, y: 0 },
@@ -603,6 +693,11 @@
       rotateInitialRot: 0,
       rotateLiveDeg: null,
       hoverControl: null, // 'handle' | 'rotLeft' | 'rotRight' | 'lock' | null
+
+      // Architecture Tab State
+      archSelectedId: null,
+      archDrag: null, // active move / end-handle drag
+      viewBounds: null, // room bounds the view is centered on (updated on Fit, not while dragging walls)
 
       // Zoom, Pan & Touch Pinch State
       fitScale: 1,
@@ -619,13 +714,12 @@
       pinchState: null,
 
       // Settings Toggles
-      gridSnapSize: 5, // 0, 5, 10
+      gridSnapSize: 'auto', // 'auto' (zoom-dependent) | 0 | 1 | 5 | 10
       wallSnap: true,
       showWallGuides: true,
       showGridAndScale: true,
       allowOverlapGlobal: false,
       crossLayerCollision: false,
-      doorHinge: 'left', // 'left' | 'right'
       showDoorSwing: true,
       showWindowSwings: true,
       showCupboardDoors: true,
@@ -722,7 +816,7 @@
     }
 
     // =========================================================================
-    // 5. MULTI-SHAPE GEOMETRY, HIT-TESTING & SAT COLLISION DETECTION
+    // 5. GEOMETRY: ITEM SHAPES, HIT-TESTING, ROOM OUTLINE & SAT COLLISIONS
     // =========================================================================
     function localToWorld(item, lx, ly) {
       const rad = degToRad(item.rot || 0);
@@ -826,10 +920,11 @@
     /** Keeps the item inside the room plus the surrounding staging area. */
     function clampItemToWorkspace(item) {
       const aabb = getItemAABB(item);
-      const minBX = -PAD.left - WORKSPACE_MARGIN;
-      const maxBX = ROOM.width + PAD.right + WORKSPACE_MARGIN;
-      const minBY = -PAD.top - WORKSPACE_MARGIN;
-      const maxBY = ROOM.totalHeight + PAD.bottom + WORKSPACE_MARGIN;
+      const ws = getWorkspaceRect();
+      const minBX = ws.x - WORKSPACE_MARGIN;
+      const maxBX = ws.x + ws.w + WORKSPACE_MARGIN;
+      const minBY = ws.y - WORKSPACE_MARGIN;
+      const maxBY = ws.y + ws.h + WORKSPACE_MARGIN;
       if (aabb.minX < minBX) item.x += (minBX - aabb.minX);
       if (aabb.maxX > maxBX) item.x -= (aabb.maxX - maxBX);
       if (aabb.minY < minBY) item.y += (minBY - aabb.minY);
@@ -922,41 +1017,315 @@
       return pts;
     }
 
-    // Fixed room polygons used for position classification and hazard checks
-    const MAIN_ROOM_POLY = rectPolygon(0, 0, ROOM.width, ROOM.mainHeight);
-    const NICHE_POLY = rectPolygon(0, ROOM.mainHeight, ROOM.nicheWidth, ROOM.totalHeight);
-    const CORNER_WALL_BLOCK = rectPolygon(ROOM.nicheWidth, ROOM.mainHeight, ROOM.width + 300, ROOM.totalHeight + 300);
-    const RADIATOR_POLY = rectPolygon(
-      ROOM.radiator.x, ROOM.radiator.y,
-      ROOM.radiator.x + ROOM.radiator.w, ROOM.radiator.y + ROOM.radiator.h
-    );
-    const DOOR_SECTORS = {
-      left: createSectorPolygon(0, ROOM.totalHeight, ROOM.door.w - SWING_INSET, -Math.PI / 2, 0),
-      right: createSectorPolygon(ROOM.nicheWidth, ROOM.totalHeight, ROOM.door.w - SWING_INSET, -Math.PI, -Math.PI / 2)
-    };
-    const CUPBOARD_SECTORS = [
-      createSectorPolygon(ROOM.cupboard.x, ROOM.cupboard.d, ROOM.cupboard.doorRadius - SWING_INSET, 0, Math.PI / 2),
-      createSectorPolygon(ROOM.cupboard.x + ROOM.cupboard.w, ROOM.cupboard.d, ROOM.cupboard.doorRadius - SWING_INSET, Math.PI / 2, Math.PI)
-    ];
-    const WINDOW_SECTORS = [
-      createSectorPolygon(ROOM.window.leftPaneX, 0, ROOM.window.paneWidth - SWING_INSET, 0, Math.PI / 2),
-      createSectorPolygon(ROOM.window.rightPaneX + ROOM.window.paneWidth, 0, ROOM.window.paneWidth - SWING_INSET, Math.PI / 2, Math.PI)
-    ];
+    // ---- 5b. Room geometry derived from the architecture elements -------------
+    // Walls are centreline segments (x/y = midpoint, w = length, d = thickness).
+    // Walls whose ends meet form a loop; the loop's inner faces are the floor polygon.
+    const isArchVisible = (a) => a.visible !== false;
+    const isWall = (a) => a.presetType === 'wall';
 
-    /** 'inside' the L-room, overlapping a 'wall', or fully outside and 'staged'. */
+    function getArch(id) {
+      return state.arch.find(a => a.id === id);
+    }
+
+    function getSelectedArch() {
+      return getArch(state.archSelectedId);
+    }
+
+    /** World positions of a wall's two centreline ends: [start (-w/2), end (+w/2)]. */
+    function getWallEnds(wall) {
+      return [localToWorld(wall, -wall.w / 2, 0), localToWorld(wall, wall.w / 2, 0)];
+    }
+
+    /** Re-derives a wall's centre, length and rotation from its two centreline ends. */
+    function setWallFromEnds(wall, start, end) {
+      wall.x = (start.x + end.x) / 2;
+      wall.y = (start.y + end.y) / 2;
+      wall.w = Math.max(MIN_ARCH_LENGTH, Math.hypot(end.x - start.x, end.y - start.y));
+      wall.rot = Math.round(normalizeDeg((Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI) * 100) / 100;
+      if (wall.rot === 360) wall.rot = 0;
+    }
+
+    function worldToLocal(item, px, py) {
+      const rad = degToRad(-(item.rot || 0));
+      const dx = px - item.x;
+      const dy = py - item.y;
+      return {
+        x: dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: dx * Math.sin(rad) + dy * Math.cos(rad)
+      };
+    }
+
+    function polygonSignedArea(pts) {
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const q = pts[(i + 1) % pts.length];
+        sum += p.x * q.y - q.x * p.y;
+      }
+      return sum / 2;
+    }
+
+    function pointInPolygon(pt, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i];
+        const b = poly[j];
+        if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+
+    function polygonBounds(polys) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const poly of polys) {
+        for (const v of poly) {
+          if (v.x < minX) minX = v.x;
+          if (v.x > maxX) maxX = v.x;
+          if (v.y < minY) minY = v.y;
+          if (v.y > maxY) maxY = v.y;
+        }
+      }
+      return { minX, maxX, minY, maxY };
+    }
+
+    /** Window panes are inset from the opening's edges (9.5 cm on the default 165 cm window). */
+    function getWindowMetrics(win) {
+      const margin = Math.min(9.5, win.w * 0.06);
+      return { margin, paneW: (win.w - margin * 2) / 2 };
+    }
+
+    /** Local x of the door's hinge: 'left' = start of the opening, 'right' = its end. */
+    function getDoorHingeX(door) {
+      return door.chaiseSide === 'right' ? door.w / 2 : -door.w / 2;
+    }
+
+    /** For each wall end, finds the nearest end of another wall within the join tolerance. */
+    function linkWallJoints(walls) {
+      walls.forEach((w, i) => {
+        w.joined = [0, 1].map(e => {
+          let best = null;
+          walls.forEach((other, j) => {
+            if (j === i) return;
+            for (let f = 0; f < 2; f++) {
+              const dist = Math.hypot(other.ends[f].x - w.ends[e].x, other.ends[f].y - w.ends[e].y);
+              if (dist <= WALL_JOIN_TOL && (!best || dist < best.dist)) best = { wall: other, end: f, dist };
+            }
+          });
+          return best;
+        });
+      });
+    }
+
+    /** Walks joined walls starting at `start`; returns the closed loop as [{ wall, entry }] or null. */
+    function traceWallLoop(start) {
+      const steps = [];
+      const seen = new Set();
+      let wall = start;
+      let entry = 0;
+      while (!seen.has(wall)) {
+        seen.add(wall);
+        steps.push({ wall, entry });
+        const next = wall.joined[1 - entry];
+        if (!next) return null;
+        if (next.wall === start) return next.end === 0 && steps.length >= 3 ? steps : null;
+        wall = next.wall;
+        entry = next.end;
+      }
+      return null;
+    }
+
+    function findLargestWallLoop(walls) {
+      let best = null;
+      const visited = new Set();
+      for (const w of walls) {
+        if (visited.has(w)) continue;
+        const steps = traceWallLoop(w);
+        if (!steps) continue;
+        steps.forEach(s => visited.add(s.wall));
+        const area = polygonSignedArea(steps.map(s => s.wall.ends[s.entry]));
+        if (Math.abs(area) > 1 && (!best || Math.abs(area) > Math.abs(best.area))) best = { steps, area };
+      }
+      return best;
+    }
+
+    /** Offsets every loop wall to its inner face and intersects neighbours to get the floor corners. */
+    function buildFloor(loop) {
+      const lines = loop.steps.map(({ wall, entry }) => {
+        const from = wall.ends[entry];
+        const to = wall.ends[1 - entry];
+        const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+        const dir = { x: (to.x - from.x) / len, y: (to.y - from.y) / len };
+        const inward = loop.area > 0 ? { x: -dir.y, y: dir.x } : { x: dir.y, y: -dir.x };
+        const hd = wall.item.d / 2;
+        wall.inLoop = true;
+        wall.inward = inward;
+        return { wall, to, dir, inward, hd, p: { x: from.x + inward.x * hd, y: from.y + inward.y * hd } };
+      });
+
+      // Corner between line k and the next one, as seen from each of the two lines
+      const corners = lines.map((l1, k) => {
+        const l2 = lines[(k + 1) % lines.length];
+        const cross = l1.dir.x * l2.dir.y - l1.dir.y * l2.dir.x;
+        if (Math.abs(cross) < 1e-6) {
+          return [
+            { x: l1.to.x + l1.inward.x * l1.hd, y: l1.to.y + l1.inward.y * l1.hd },
+            { x: l1.to.x + l2.inward.x * l2.hd, y: l1.to.y + l2.inward.y * l2.hd }
+          ];
+        }
+        const t = ((l2.p.x - l1.p.x) * l2.dir.y - (l2.p.y - l1.p.y) * l2.dir.x) / cross;
+        const pt = { x: l1.p.x + l1.dir.x * t, y: l1.p.y + l1.dir.y * t };
+        return [pt, pt];
+      });
+
+      const floor = [];
+      const edges = lines.map((line, k) => {
+        const p1 = corners[(k - 1 + lines.length) % lines.length][1];
+        const p2 = corners[k][0];
+        for (const p of [p1, p2]) {
+          const last = floor[floor.length - 1];
+          if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 0.01) floor.push(p);
+        }
+        return { p1, p2, inward: line.inward, wall: line.wall.item, length: Math.hypot(p2.x - p1.x, p2.y - p1.y) };
+      });
+      return { floor, edges };
+    }
+
+    /** Swing arcs and heaters that furniture must not block, in world space. */
+    function buildArchHazards() {
+      const hazards = [];
+      for (const a of state.arch) {
+        if (!isArchVisible(a)) continue;
+        const hw = a.w / 2;
+        const hd = a.d / 2;
+        const toWorld = (poly) => poly.map(p => localToWorld(a, p.x, p.y));
+        const sector = (cx, r, start, end) => toWorld(createSectorPolygon(cx, hd, Math.max(1, r - SWING_INSET), start, end));
+
+        switch (a.presetType) {
+          case 'radiator':
+            hazards.push({ arch: a, flag: 'radiator', verb: 'blocks heating', polys: [toWorld(rectPolygon(-hw, -hd, hw, hd))] });
+            break;
+          case 'door': {
+            const hingeX = getDoorHingeX(a);
+            const polys = [hingeX < 0 ? sector(hingeX, a.w, 0, Math.PI / 2) : sector(hingeX, a.w, Math.PI / 2, Math.PI)];
+            hazards.push({ arch: a, flag: 'doorSwing', verb: 'blocks door swing', polys });
+            break;
+          }
+          case 'cupboard':
+            hazards.push({
+              arch: a, flag: 'cupboardSwing', verb: 'blocks cupboard doors',
+              polys: [sector(-hw, hw, 0, Math.PI / 2), sector(hw, hw, Math.PI / 2, Math.PI)]
+            });
+            break;
+          case 'window': {
+            const { margin, paneW } = getWindowMetrics(a);
+            hazards.push({
+              arch: a, flag: 'windowSwing', verb: 'blocks window swing',
+              polys: [sector(-hw + margin, paneW, 0, Math.PI / 2), sector(hw - margin, paneW, Math.PI / 2, Math.PI)]
+            });
+            break;
+          }
+        }
+      }
+      const order = ['radiator', 'doorSwing', 'cupboardSwing', 'windowSwing'];
+      return hazards.sort((h1, h2) => order.indexOf(h1.flag) - order.indexOf(h2.flag));
+    }
+
+    // Cached geometry, rebuilt whenever an architecture element changes
+    let geom = { walls: [], floor: null, floorEdges: [], hazards: [], bounds: { minX: 0, maxX: 400, minY: 0, maxY: 300 }, area: 0 };
+    let blockedArchIds = new Set();
+
+    function rebuildRoomGeometry() {
+      const walls = state.arch.filter(a => isWall(a) && isArchVisible(a))
+        .map(item => ({ item, ends: getWallEnds(item), joined: [null, null], inLoop: false, inward: null }));
+      linkWallJoints(walls);
+
+      // Joined ends get a square cap so corners are filled
+      for (const w of walls) {
+        const hw = w.item.w / 2;
+        const hd = w.item.d / 2;
+        w.caps = [w.joined[0] ? hd : 0, w.joined[1] ? hd : 0];
+        w.poly = rectPolygon(-hw - w.caps[0], -hd, hw + w.caps[1], hd).map(p => localToWorld(w.item, p.x, p.y));
+      }
+
+      const loop = findLargestWallLoop(walls);
+      const { floor, edges } = loop ? buildFloor(loop) : { floor: null, edges: [] };
+
+      let bounds;
+      if (floor) bounds = polygonBounds([floor]);
+      else if (walls.length) bounds = polygonBounds(walls.map(w => w.poly));
+      else bounds = { minX: 0, maxX: 400, minY: 0, maxY: 300 };
+
+      geom = {
+        walls,
+        floor,
+        floorEdges: edges,
+        hazards: buildArchHazards(),
+        bounds,
+        area: floor ? Math.abs(polygonSignedArea(floor)) : 0
+      };
+      updateRoomReadouts();
+    }
+
+    function getRoomCenter() {
+      const b = geom.bounds;
+      return { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
+    }
+
+    /** "4.23 m" for long spans, "138 cm" for short ones. */
+    function formatLength(cm) {
+      return cm >= 300 ? `${(cm / 100).toFixed(2)} m` : `${roundTo1(cm)} cm`;
+    }
+
+    function formatArea() {
+      return geom.floor ? `≈ ${(geom.area / 10000).toFixed(1)} m²` : 'Open room';
+    }
+
+    function formatRoomSize() {
+      const b = geom.bounds;
+      return `${((b.maxX - b.minX) / 100).toFixed(2)} × ${((b.maxY - b.minY) / 100).toFixed(2)} m`;
+    }
+
+    function updateRoomReadouts() {
+      $('roomAreaText').textContent = formatArea();
+      $('roomReadout').textContent = formatRoomSize();
+    }
+
+    // ---- 5c. Collision detection ----------------------------------------------
+    function segmentsCross(a, b, c, d) {
+      const cross = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+      const d1 = cross(c, d, a);
+      const d2 = cross(c, d, b);
+      const d3 = cross(a, b, c);
+      const d4 = cross(a, b, d);
+      return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    /** True when a convex item polygon reaches into the (possibly L-shaped) floor polygon. */
+    function polygonTouchesFloor(itemPoly) {
+      const floor = geom.floor;
+      // Shrink the item a hair so merely touching a wall face from outside does not count
+      const cx = itemPoly.reduce((sum, v) => sum + v.x, 0) / itemPoly.length;
+      const cy = itemPoly.reduce((sum, v) => sum + v.y, 0) / itemPoly.length;
+      const poly = itemPoly.map(v => {
+        const dist = Math.hypot(v.x - cx, v.y - cy) || 1;
+        const k = Math.max(0, 1 - FLOOR_TOUCH_TOL / dist);
+        return { x: cx + (v.x - cx) * k, y: cy + (v.y - cy) * k };
+      });
+      if (poly.some(v => pointInPolygon(v, floor)) || floor.some(v => pointInPolygon(v, poly))) return true;
+      return poly.some((a, i) => {
+        const b = poly[(i + 1) % poly.length];
+        return floor.some((c, j) => segmentsCross(a, b, c, floor[(j + 1) % floor.length]));
+      });
+    }
+
+    /** 'inside' the room, pushed into a 'wall', or fully outside the interior and 'staged'. */
     function classifyRoomPosition(polys) {
-      const tol = 0.7;
-      const withinOuterBounds = polys.every(poly => poly.every(
-        v => !(v.x < -tol || v.x > ROOM.width + tol || v.y < -tol || v.y > ROOM.totalHeight + tol)
-      ));
-
-      const clipsCorner = polys.some(p => polygonsOverlap(p, CORNER_WALL_BLOCK, 0.5));
-      if (withinOuterBounds && !clipsCorner) return 'inside';
-
-      const touchesInterior = polys.some(
-        p => polygonsOverlap(p, MAIN_ROOM_POLY, 0.2) || polygonsOverlap(p, NICHE_POLY, 0.2)
-      );
-      return touchesInterior ? 'wall' : 'staged';
+      const hitsWall = polys.some(p => geom.walls.some(w => polygonsOverlap(p, w.poly, 0.5)));
+      if (!geom.floor) return hitsWall ? 'wall' : 'inside';
+      if (!polys.some(polygonTouchesFloor)) return 'staged';
+      return hitsWall ? 'wall' : 'inside';
     }
 
     function createCollisionFlags() {
@@ -974,7 +1343,7 @@
     function updateCollisions() {
       const col = {};
       const warnings = [];
-      const doorSector = state.doorHinge === 'left' ? DOOR_SECTORS.left : DOOR_SECTORS.right;
+      const blocked = new Set();
       const hitsAny = (polys, targets) => polys.some(p => targets.some(t => polygonsOverlap(p, t)));
 
       const visibleItems = state.items.filter(isItemEffectivelyVisible);
@@ -1001,22 +1370,17 @@
           flags.wall = true;
           warnings.push(`${item.name} overlaps a wall`);
         }
-        if ((!isFloorOrWall || state.crossLayerCollision) && hitsAny(polys, [RADIATOR_POLY])) {
-          flags.radiator = true;
-          warnings.push(`${item.name} blocks heating`);
-        }
-        if (item.layerId !== 'floor') {
-          if (hitsAny(polys, [doorSector])) {
-            flags.doorSwing = true;
-            warnings.push(`${item.name} blocks door swing`);
-          }
-          if (hitsAny(polys, CUPBOARD_SECTORS)) {
-            flags.cupboardSwing = true;
-            warnings.push(`${item.name} blocks cupboard doors`);
-          }
-          if (hitsAny(polys, WINDOW_SECTORS)) {
-            flags.windowSwing = true;
-            warnings.push(`${item.name} blocks window swing`);
+        for (const hazard of geom.hazards) {
+          // Rugs and overhead items may cover a heater; rugs may lie under any swing arc
+          const exempt = hazard.flag === 'radiator'
+            ? (isFloorOrWall && !state.crossLayerCollision)
+            : item.layerId === 'floor';
+          if (exempt || !hitsAny(polys, hazard.polys)) continue;
+
+          blocked.add(hazard.arch.id);
+          if (!flags[hazard.flag]) {
+            flags[hazard.flag] = true;
+            warnings.push(`${item.name} ${hazard.verb}`);
           }
         }
       }
@@ -1045,6 +1409,7 @@
 
       state.collisions = col;
       state.warningSummary = warnings;
+      blockedArchIds = blocked;
       updateCanvasOverlays();
     }
 
@@ -1056,24 +1421,35 @@
     }
 
     // =========================================================================
-    // 6. VIEWPORT TRANSFORM (ZOOM + PAN)
+    // 6. VIEWPORT TRANSFORM (ZOOM + PAN) & ZOOM-DEPENDENT GRID
     // =========================================================================
-    const WORKSPACE_W = ROOM.width + PAD.left + PAD.right;
-    const WORKSPACE_H = ROOM.totalHeight + PAD.top + PAD.bottom;
 
-    /** Screen position of the room's (0,0) corner when centered at the current scale, before panning. */
-    function getBaseOrigin(rect) {
+    /** Room bounds plus padding. Frozen in state.viewBounds so the view stays put while walls are dragged. */
+    function getWorkspaceRect() {
+      const b = state.viewBounds || geom.bounds;
       return {
-        x: (rect.width - WORKSPACE_W * state.scale) / 2 + PAD.left * state.scale,
-        y: (rect.height - WORKSPACE_H * state.scale) / 2 + PAD.top * state.scale
+        x: b.minX - PAD.left,
+        y: b.minY - PAD.top,
+        w: (b.maxX - b.minX) + PAD.left + PAD.right,
+        h: (b.maxY - b.minY) + PAD.top + PAD.bottom
+      };
+    }
+
+    /** Screen position of room point (0,0) when the workspace is centered at the current scale, before panning. */
+    function getBaseOrigin(rect) {
+      const ws = getWorkspaceRect();
+      return {
+        x: (rect.width - ws.w * state.scale) / 2 - ws.x * state.scale,
+        y: (rect.height - ws.h * state.scale) / 2 - ws.y * state.scale
       };
     }
 
     function computeTransform() {
       const rect = canvasContainer.getBoundingClientRect();
+      const ws = getWorkspaceRect();
       const availW = Math.max(120, rect.width - 16);
       const availH = Math.max(120, rect.height - 16);
-      state.fitScale = Math.min(availW / WORKSPACE_W, availH / WORKSPACE_H);
+      state.fitScale = Math.min(availW / ws.w, availH / ws.h);
       state.scale = state.fitScale * state.zoom;
 
       const base = getBaseOrigin(rect);
@@ -1081,8 +1457,10 @@
       state.originY = base.y + state.panY;
     }
 
+    const isCanvasTab = () => state.activeTab === 'planner' || state.activeTab === 'arch';
+
     function resizeCanvas() {
-      if (state.activeTab !== 'planner') return;
+      if (!isCanvasTab()) return;
       const rect = canvasContainer.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -1099,10 +1477,34 @@
       };
     }
 
+    /** Zoom-dependent grid: 10 cm zoomed out, 5 cm at normal zoom, 1 cm zoomed in. */
+    function getAutoGridStep(zoom = state.zoom) {
+      if (zoom < ZOOM_COARSE_BELOW) return 10;
+      if (zoom < ZOOM_FINE_FROM) return 5;
+      return 1;
+    }
+
+    /** Active snap increment in cm (0 = snapping off). */
+    function getSnapStep() {
+      return state.gridSnapSize === 'auto' ? getAutoGridStep() : state.gridSnapSize;
+    }
+
+    const snapTo = (value, step) => (step > 0 ? Math.round(value / step) * step : value);
+
+    /** Grid spacing to draw: follows the snap step, but never denser than a few pixels. */
+    function getVisualGridStep(scale) {
+      let step = getSnapStep() || getAutoGridStep();
+      if (step === 1 && scale < MIN_GRID_SPACING_PX) step = 5;
+      if (step === 5 && scale * 5 < MIN_GRID_SPACING_PX) step = 10;
+      return step;
+    }
+
     function syncZoomUI() {
       const pct = Math.round(state.zoom * 100);
+      const step = getSnapStep();
       $('zoomSlider').value = pct;
       $('zoomReadout').textContent = `${pct}%`;
+      $('snapReadout').textContent = step > 0 ? `⊞ ${step} cm` : '⊞ off';
     }
 
     /** Sets the zoom level; with a pivot, the room point under that screen position stays put. */
@@ -1125,7 +1527,9 @@
       render();
     }
 
+    /** Resets zoom/pan and re-centers the view on the current room outline. */
     function fitRoomView() {
+      state.viewBounds = { ...geom.bounds };
       state.zoom = 1;
       state.panX = 0;
       state.panY = 0;
@@ -1139,14 +1543,9 @@
     // =========================================================================
 
     // ---- 7a. Shared drawing helpers ------------------------------------------
-    function traceLRoomPath(c) {
+    function tracePolygon(c, pts) {
       c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(ROOM.width, 0);
-      c.lineTo(ROOM.width, ROOM.mainHeight);
-      c.lineTo(ROOM.nicheWidth, ROOM.mainHeight);
-      c.lineTo(ROOM.nicheWidth, ROOM.totalHeight);
-      c.lineTo(0, ROOM.totalHeight);
+      pts.forEach((p, i) => (i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
       c.closePath();
     }
 
@@ -1172,6 +1571,17 @@
       c.stroke();
     }
 
+    /** Centered text that stays upright even when drawn inside a rotated element's local space. */
+    function fillUprightText(c, rotDeg, text, lx, ly) {
+      c.save();
+      c.translate(lx, ly);
+      c.rotate(degToRad(-(rotDeg || 0)));
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(text, 0, 0);
+      c.restore();
+    }
+
     // ---- 7b. Main render pipeline --------------------------------------------
     function render({
       target = ctx,
@@ -1181,6 +1591,7 @@
       isExport = false
     } = {}) {
       const c = target;
+      const archMode = state.activeTab === 'arch' && !isExport;
       const showMeasurements = state.showGridAndScale || isExport;
 
       c.save();
@@ -1189,22 +1600,22 @@
       c.scale(scale, scale);
 
       if (!isExport) drawStagingLabel(c);
-      drawFloor(c, showMeasurements);
+      drawFloor(c, showMeasurements, isExport ? 10 : getVisualGridStep(scale), scale);
       drawWatermark(c);
 
-      drawWalls(c);
-      drawFixedElements(c);
+      drawArchitecture(c);
       if (showMeasurements) {
         drawExteriorDimensions(c);
         drawScaleIndicator(c);
       }
 
-      // All visible elements in exact layer + z-index order
+      // All visible elements in exact layer + z-index order (dimmed while editing the architecture)
       for (const item of getRenderOrderedItems()) {
-        drawFurnitureItem(c, item, isExport);
+        drawFurnitureItem(c, item, isExport || archMode, archMode ? ARCH_MODE_FURNITURE_ALPHA : 1);
       }
 
-      if (!isExport) drawSelectionOverlays(c, scale);
+      if (archMode) drawArchSelection(c, scale);
+      else if (!isExport) drawSelectionOverlays(c, scale);
       c.restore();
     }
 
@@ -1220,42 +1631,41 @@
     }
 
     function drawStagingLabel(c) {
+      const b = state.viewBounds || geom.bounds;
       c.save();
       c.fillStyle = 'rgba(100, 116, 139, 0.34)';
       c.font = `500 8px ${FONT_SANS}`;
       c.textAlign = 'center';
-      c.translate(ROOM.width + 78, ROOM.mainHeight / 2);
+      c.translate(b.maxX + 78, (b.minY + b.maxY) / 2);
       c.rotate(-Math.PI / 2);
       c.fillText('STAGING AREA (DRAG HERE TO PARK)', 0, 0);
       c.restore();
     }
 
-    /** Interior L-shaped floor, optional CAD grid, and the dashed line separating the niche. */
-    function drawFloor(c, showGrid) {
+    /** Interior floor with the optional CAD grid clipped to it. Without a closed wall loop only the grid is drawn. */
+    function drawFloor(c, showGrid, gridStep, scale) {
       c.save();
-      traceLRoomPath(c);
-      c.fillStyle = '#fcfbf8';
-      c.fill();
-      c.clip();
-      if (showGrid) drawGrid(c);
-
-      c.strokeStyle = 'rgba(100, 116, 139, 0.35)';
-      c.lineWidth = 0.8;
-      c.setLineDash([4, 4]);
-      strokeLine(c, 0, ROOM.mainHeight, ROOM.nicheWidth, ROOM.mainHeight);
-      c.setLineDash([]);
+      if (geom.floor) {
+        tracePolygon(c, geom.floor);
+        c.fillStyle = '#fcfbf8';
+        c.fill();
+        c.clip();
+      }
+      if (showGrid) drawGrid(c, gridStep, scale);
       c.restore();
     }
 
     function drawWatermark(c) {
+      if (!geom.floor) return;
+      const center = getRoomCenter();
       c.save();
       c.fillStyle = 'rgba(100, 116, 139, 0.13)';
       c.font = `600 18px ${FONT_SANS}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('≈ 17.3 m²', ROOM.width / 2, ROOM.mainHeight / 2 - 11);
+      c.fillText(formatArea(), center.x, center.y - 11);
       c.font = `500 10.5px ${FONT_MONO}`;
-      c.fillText('(4.23 × 3.94 m + 1.38×0.46 m niche)', ROOM.width / 2, ROOM.mainHeight / 2 + 9);
+      c.fillText(`(${formatRoomSize()} overall)`, center.x, center.y + 9);
       c.restore();
     }
 
@@ -1269,97 +1679,109 @@
       drawOnObjectControls(c, sel, scale);
     }
 
-    function drawGrid(c) {
+    /** One set of evenly spaced grid lines across the room bounds; multiples of `skip` are left to a coarser pass. */
+    function strokeGridLines(c, spacing, skip) {
+      const b = geom.bounds;
+      c.beginPath();
+      for (let i = Math.ceil(b.minX / spacing); i * spacing <= b.maxX; i++) {
+        const x = i * spacing;
+        if (skip && x % skip === 0) continue;
+        c.moveTo(x, b.minY); c.lineTo(x, b.maxY);
+      }
+      for (let i = Math.ceil(b.minY / spacing); i * spacing <= b.maxY; i++) {
+        const y = i * spacing;
+        if (skip && y % skip === 0) continue;
+        c.moveTo(b.minX, y); c.lineTo(b.maxX, y);
+      }
+      c.stroke();
+    }
+
+    /** Grid with a finest spacing of `step` cm (1, 5 or 10), plus 10 cm and 50 cm lines. */
+    function drawGrid(c, step, scale) {
+      const hairline = Math.min(0.6, 0.7 / scale);
       c.save();
+
+      if (step === 1) {
+        c.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        c.lineWidth = hairline;
+        strokeGridLines(c, 1, 5);
+      }
+      if (step <= 5) {
+        c.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+        c.lineWidth = hairline;
+        strokeGridLines(c, 5, 10);
+      }
 
       // 10 cm minor lines (skipping the 50 cm majors)
-      c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-      c.lineWidth = 0.6;
-      c.beginPath();
-      for (let x = 10; x < ROOM.width; x += 10) {
-        if (x % 50 === 0) continue;
-        c.moveTo(x, 0); c.lineTo(x, ROOM.totalHeight);
-      }
-      for (let y = 10; y < ROOM.totalHeight; y += 10) {
-        if (y % 50 === 0) continue;
-        c.moveTo(0, y); c.lineTo(ROOM.width, y);
-      }
-      c.stroke();
+      c.strokeStyle = step === 10 ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.34)';
+      c.lineWidth = step === 10 ? 0.6 : Math.min(0.6, 1 / scale);
+      strokeGridLines(c, 10, 50);
 
       // 50 cm major lines
-      c.strokeStyle = 'rgba(100, 116, 139, 0.30)';
-      c.lineWidth = 0.9;
-      c.beginPath();
-      for (let x = 50; x < ROOM.width; x += 50) {
-        c.moveTo(x, 0); c.lineTo(x, ROOM.totalHeight);
-      }
-      for (let y = 50; y < ROOM.totalHeight; y += 50) {
-        c.moveTo(0, y); c.lineTo(ROOM.width, y);
-      }
-      c.stroke();
+      c.strokeStyle = step === 10 ? 'rgba(100, 116, 139, 0.30)' : 'rgba(100, 116, 139, 0.42)';
+      c.lineWidth = step === 10 ? 0.9 : Math.min(0.9, 1.4 / scale);
+      strokeGridLines(c, 50, 0);
       c.restore();
     }
 
-    // ---- 7c. Walls & fixed architecture --------------------------------------
-    function drawWalls(c) {
-      const wt = ROOM.wallThickness;
-      const win = ROOM.window;
+    // ---- 7c. Architecture: walls, windows, doors & fixtures -------------------
+    function drawArchitecture(c) {
+      // Walls first, with the interior outline on top
       c.save();
       c.fillStyle = '#1e293b';
-
-      c.fillRect(-wt, -wt, win.x + wt, wt);
-      c.fillRect(win.x + win.w, -wt, ROOM.width - (win.x + win.w) + wt, wt);
-      c.fillRect(-wt, -wt, wt, ROOM.totalHeight + wt * 2);
-      c.fillRect(ROOM.width, -wt, wt, ROOM.mainHeight + wt * 2);
-      c.fillRect(ROOM.nicheWidth, ROOM.mainHeight, ROOM.width - ROOM.nicheWidth + wt, wt);
-      c.fillRect(ROOM.nicheWidth, ROOM.mainHeight, wt, ROOM.nicheDepth + wt);
-
-      // Bottom wall segment next to the door opening
-      const doorWallX = state.doorHinge === 'left' ? ROOM.door.w : -wt;
-      c.fillRect(doorWallX, ROOM.totalHeight, ROOM.nicheWidth - ROOM.door.w + wt, wt);
-
-      traceLRoomPath(c);
-      c.strokeStyle = '#0f172a';
-      c.lineWidth = 1.25;
-      c.stroke();
+      for (const w of geom.walls) {
+        tracePolygon(c, w.poly);
+        c.fill();
+      }
+      if (geom.floor) {
+        tracePolygon(c, geom.floor);
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 1.25;
+        c.stroke();
+      }
       c.restore();
+
+      // Everything else is drawn in its own rotated local space (+y points into the room)
+      for (const a of state.arch) {
+        const draw = ARCH_RENDERERS[a.presetType];
+        if (!draw || !isArchVisible(a)) continue;
+        c.save();
+        c.translate(a.x, a.y);
+        c.rotate(degToRad(a.rot || 0));
+        draw(c, a, blockedArchIds.has(a.id));
+        c.restore();
+      }
     }
 
-    function drawFixedElements(c) {
-      drawWindow(c);
-      drawCupboard(c);
-      drawOutlets(c);
-      drawRadiator(c);
-      drawDoor(c);
-    }
+    /** Window niche with two panes, sill (Fensterbank) & the inward swing of both panes. */
+    function drawWindow(c, win, blocked) {
+      const hw = win.w / 2;
+      const hd = win.d / 2;
+      const { margin, paneW } = getWindowMetrics(win);
 
-    /** Window niche (165 cm), 2×73 cm panes, Fensterbank & window swings. */
-    function drawWindow(c) {
-      const wt = ROOM.wallThickness;
-      const win = ROOM.window;
-      const blocked = anyCollision('windowSwing');
-
-      c.save();
+      // Niche, outer frame and jambs
       c.fillStyle = '#f8fafc';
-      c.fillRect(win.x, -win.nicheDepth, win.w, win.nicheDepth);
+      c.fillRect(-hw, -hd, win.w, win.d);
       c.fillStyle = '#1e293b';
-      c.fillRect(win.x - 4, -win.nicheDepth - 6, win.w + 8, 6);
-      c.fillRect(win.x - 4, -win.nicheDepth, 4, win.nicheDepth - wt);
-      c.fillRect(win.x + win.w, -win.nicheDepth, 4, win.nicheDepth - wt);
+      c.fillRect(-hw - 4, -hd - 6, win.w + 8, 6);
+      c.fillRect(-hw - 4, -hd, 4, win.d);
+      c.fillRect(hw, -hd, 4, win.d);
 
-      const paneY = -win.nicheDepth + 1;
+      // Glass panes
+      const paneY = -hd + 1;
       const paneH = 8;
       c.fillStyle = '#bae6fd';
       c.strokeStyle = '#0369a1';
       c.lineWidth = 1.1;
-      fillStrokeRect(c, win.leftPaneX, paneY, win.paneWidth, paneH);
-      fillStrokeRect(c, win.rightPaneX, paneY, win.paneWidth, paneH);
-      strokeLine(c, win.leftPaneX, paneY + paneH / 2, win.rightPaneX + win.paneWidth, paneY + paneH / 2);
+      fillStrokeRect(c, -hw + margin, paneY, paneW, paneH);
+      fillStrokeRect(c, 0, paneY, paneW, paneH);
+      strokeLine(c, -hw + margin, paneY + paneH / 2, hw - margin, paneY + paneH / 2);
 
+      // Sill on the room side
       c.fillStyle = '#f1f5f9';
       c.strokeStyle = '#475569';
       c.lineWidth = 1;
-      fillStrokeRect(c, win.x, 0, win.w, win.sillDepth);
+      fillStrokeRect(c, -hw, hd, win.w, WINDOW_SILL_DEPTH);
 
       if (state.showWindowSwings || blocked) {
         c.save();
@@ -1367,128 +1789,36 @@
         c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(14, 165, 233, 0.05)';
         c.lineWidth = blocked ? 1.4 : 1;
         c.setLineDash([4, 3]);
-        fillStrokeSector(c, win.leftPaneX, 0, win.paneWidth, 0, Math.PI / 2);
-        fillStrokeSector(c, win.rightPaneX + win.paneWidth, 0, win.paneWidth, Math.PI / 2, Math.PI);
+        fillStrokeSector(c, -hw + margin, hd, paneW, 0, Math.PI / 2);
+        fillStrokeSector(c, hw - margin, hd, paneW, Math.PI / 2, Math.PI);
         c.restore();
       }
-      c.restore();
     }
 
-    /** Built-in wall cupboard (x: 10..108, 98 cm) with its two door swings. */
-    function drawCupboard(c) {
-      const cup = ROOM.cupboard;
-      const blocked = anyCollision('cupboardSwing');
+    /** Door opening in the wall, its swing zone, the opened leaf and a label. */
+    function drawDoor(c, door, blocked) {
+      const hw = door.w / 2;
+      const hd = door.d / 2;
+      const hingeX = getDoorHingeX(door);
 
-      c.save();
-      c.fillStyle = '#f8fafc';
-      c.strokeStyle = blocked ? '#d97706' : '#334155';
-      c.lineWidth = 1.4;
-      fillStrokeRect(c, cup.x, 0, cup.w, cup.d);
-      strokeLine(c, cup.x + cup.w / 2, 0, cup.x + cup.w / 2, cup.d);
-
-      if (state.showCupboardDoors || blocked) {
-        c.save();
-        c.strokeStyle = blocked ? '#d97706' : 'rgba(71, 85, 105, 0.45)';
-        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.08)';
-        c.lineWidth = blocked ? 1.4 : 1;
-        c.setLineDash([4, 3]);
-        fillStrokeSector(c, cup.x, cup.d, cup.doorRadius, 0, Math.PI / 2);
-        fillStrokeSector(c, cup.x + cup.w, cup.d, cup.doorRadius, Math.PI / 2, Math.PI);
-        c.restore();
-      }
-
-      c.fillStyle = blocked ? '#b45309' : '#334155';
-      c.font = `600 7.6px ${FONT_SANS}`;
-      c.textAlign = 'center';
-      c.fillText(cup.label, cup.x + cup.w / 2, cup.d + 14);
-      c.restore();
-    }
-
-    /** 3x power outlets (x: 110..135). */
-    function drawOutlets(c) {
-      const out = ROOM.outlets;
-      const boxW = out.w / 3;
-      const boxH = 6.5;
-
-      c.save();
-      for (let i = 0; i < 3; i++) {
-        const bx = out.x + i * boxW;
-        c.fillStyle = '#ffffff';
-        c.strokeStyle = '#0f172a';
-        c.lineWidth = 0.85;
-        fillStrokeRect(c, bx, 1, boxW - 0.8, boxH);
-        c.beginPath();
-        c.arc(bx + (boxW - 0.8) / 2, 1 + boxH / 2, 2, 0, Math.PI * 2);
-        c.stroke();
-      }
-      c.fillStyle = '#475569';
-      c.font = `500 6.5px ${FONT_SANS}`;
-      c.textAlign = 'center';
-      c.fillText(out.label, out.x + out.w / 2, 15.5);
-      c.restore();
-    }
-
-    /** Radiator / heating (x: 138..273, 135×18 cm). */
-    function drawRadiator(c) {
-      const rad = ROOM.radiator;
-      const blocked = anyCollision('radiator');
-
-      c.save();
-      c.fillStyle = blocked ? 'rgba(239, 68, 68, 0.24)' : '#e2e8f0';
-      c.strokeStyle = blocked ? '#dc2626' : '#334155';
-      c.lineWidth = 1.15;
-
-      const finCount = 24;
-      const finW = rad.w / finCount;
-      for (let i = 0; i < finCount; i++) {
-        const fx = rad.x + i * finW;
-        c.beginPath();
-        c.roundRect(fx + 0.6, rad.y + 3, finW - 1.2, rad.h - 4, 1.8);
-        c.fill();
-        c.stroke();
-      }
-      c.fillStyle = '#475569';
-      c.fillRect(rad.x - 4, rad.y + 6, 4, 4);
-      c.fillRect(rad.x + rad.w, rad.y + 11, 4, 4);
-
-      c.fillStyle = blocked ? '#dc2626' : '#334155';
-      c.font = `600 8px ${FONT_SANS}`;
-      c.textAlign = 'center';
-      c.fillText(rad.label, rad.x + rad.w / 2, rad.y + rad.h + 10);
-      c.restore();
-    }
-
-    /** Bottom-left door niche & 100 cm opened door zone. */
-    function drawDoor(c) {
-      const wt = ROOM.wallThickness;
-      const doorW = ROOM.door.w;
-      const hingeLeft = state.doorHinge === 'left';
-      const blocked = anyCollision('doorSwing');
-      const doorStartX = hingeLeft ? 0 : (ROOM.nicheWidth - doorW);
-
-      c.save();
-
-      // Door opening in the bottom wall
+      // Door opening in the wall
       c.fillStyle = '#fcfbf8';
-      c.fillRect(doorStartX, ROOM.totalHeight, doorW, wt);
+      c.fillRect(-hw, -hd, door.w, door.d);
       c.strokeStyle = '#94a3b8';
       c.lineWidth = 0.8;
-      c.strokeRect(doorStartX, ROOM.totalHeight, doorW, wt);
+      c.strokeRect(-hw, -hd, door.w, door.d);
 
       if (state.showDoorSwing || blocked) {
         c.save();
         c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.06)';
-        c.fillRect(doorStartX, ROOM.totalHeight - doorW, doorW, doorW);
+        c.fillRect(-hw, hd, door.w, door.w);
 
         c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.18)' : 'rgba(148, 163, 184, 0.09)';
         c.strokeStyle = blocked ? '#d97706' : '#475569';
         c.lineWidth = blocked ? 1.5 : 1.1;
         c.setLineDash([5, 4]);
-        if (hingeLeft) {
-          fillStrokeSector(c, 0, ROOM.totalHeight, doorW, -Math.PI / 2, 0);
-        } else {
-          fillStrokeSector(c, ROOM.nicheWidth, ROOM.totalHeight, doorW, -Math.PI, -Math.PI / 2);
-        }
+        if (hingeX < 0) fillStrokeSector(c, hingeX, hd, door.w, 0, Math.PI / 2);
+        else fillStrokeSector(c, hingeX, hd, door.w, Math.PI / 2, Math.PI);
         c.restore();
       }
 
@@ -1496,90 +1826,200 @@
       c.fillStyle = '#ffffff';
       c.strokeStyle = '#1e293b';
       c.lineWidth = 1.6;
-      const leafX = hingeLeft ? 0 : (ROOM.nicheWidth - 4);
-      fillStrokeRect(c, leafX, ROOM.totalHeight - doorW, 4, doorW);
+      fillStrokeRect(c, hingeX < 0 ? hingeX : hingeX - 4, hd, 4, door.w);
 
       c.fillStyle = blocked ? '#b45309' : '#334155';
       c.font = `600 8px ${FONT_SANS}`;
-      c.textAlign = 'center';
-      c.fillText('Door 100 cm', doorStartX + doorW / 2, ROOM.totalHeight - 16);
-      c.fillStyle = '#64748b';
-      c.font = `500 7px ${FONT_SANS}`;
-      c.fillText('Niche 138×46', ROOM.nicheWidth / 2, ROOM.totalHeight - 5);
+      fillUprightText(c, door.rot, `${door.name} ${roundTo1(door.w)} cm`, 0, hd + 18);
+    }
+
+    /** Built-in wall cupboard with its two door swings. */
+    function drawCupboard(c, cup, blocked) {
+      const hw = cup.w / 2;
+      const hd = cup.d / 2;
+
+      c.fillStyle = '#f8fafc';
+      c.strokeStyle = blocked ? '#d97706' : '#334155';
+      c.lineWidth = 1.4;
+      fillStrokeRect(c, -hw, -hd, cup.w, cup.d);
+      strokeLine(c, 0, -hd, 0, hd);
+
+      if (state.showCupboardDoors || blocked) {
+        c.save();
+        c.strokeStyle = blocked ? '#d97706' : 'rgba(71, 85, 105, 0.45)';
+        c.fillStyle = blocked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.08)';
+        c.lineWidth = blocked ? 1.4 : 1;
+        c.setLineDash([4, 3]);
+        fillStrokeSector(c, -hw, hd, hw, 0, Math.PI / 2);
+        fillStrokeSector(c, hw, hd, hw, Math.PI / 2, Math.PI);
+        c.restore();
+      }
+
+      c.fillStyle = blocked ? '#b45309' : '#334155';
+      c.font = `600 7.6px ${FONT_SANS}`;
+      fillUprightText(c, cup.rot, `${cup.name} ${roundTo1(cup.w)} cm`, 0, hd + 11);
+    }
+
+    /** Row of three power outlets. */
+    function drawOutlets(c, out) {
+      const hw = out.w / 2;
+      const hd = out.d / 2;
+      const boxW = out.w / 3;
+      const boxH = 6.5;
+
+      for (let i = 0; i < 3; i++) {
+        const bx = -hw + i * boxW;
+        c.fillStyle = '#ffffff';
+        c.strokeStyle = '#0f172a';
+        c.lineWidth = 0.85;
+        fillStrokeRect(c, bx, -hd + 1, boxW - 0.8, boxH);
+        c.beginPath();
+        c.arc(bx + (boxW - 0.8) / 2, -hd + 1 + boxH / 2, 2, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.fillStyle = '#475569';
+      c.font = `500 6.5px ${FONT_SANS}`;
+      fillUprightText(c, out.rot, out.name, 0, -hd + 13.5);
+    }
+
+    /** Radiator / heating with fins and valves. */
+    function drawRadiator(c, rad, blocked) {
+      const hw = rad.w / 2;
+      const hd = rad.d / 2;
+
+      c.fillStyle = blocked ? 'rgba(239, 68, 68, 0.24)' : '#e2e8f0';
+      c.strokeStyle = blocked ? '#dc2626' : '#334155';
+      c.lineWidth = 1.15;
+
+      const finCount = Math.max(2, Math.round(rad.w / 5.625));
+      const finW = rad.w / finCount;
+      for (let i = 0; i < finCount; i++) {
+        c.beginPath();
+        c.roundRect(-hw + i * finW + 0.6, -hd + 3, finW - 1.2, rad.d - 4, 1.8);
+        c.fill();
+        c.stroke();
+      }
+      c.fillStyle = '#475569';
+      c.fillRect(-hw - 4, -hd + 6, 4, 4);
+      c.fillRect(hw, -hd + 11, 4, 4);
+
+      c.fillStyle = blocked ? '#dc2626' : '#334155';
+      c.font = `600 8px ${FONT_SANS}`;
+      fillUprightText(c, rad.rot, `${rad.name} ${roundTo1(rad.w)} cm`, 0, hd + 7);
+    }
+
+    const ARCH_RENDERERS = {
+      window: drawWindow,
+      door: drawDoor,
+      cupboard: drawCupboard,
+      outlets: drawOutlets,
+      radiator: drawRadiator
+    };
+
+    /** Dashed outline and round end handles for the element selected in the Architecture tab. */
+    function drawArchSelection(c, scale) {
+      const a = getSelectedArch();
+      if (!a || !isArchVisible(a)) return;
+      const inv = 1 / Math.max(0.2, scale);
+      const hw = a.w / 2;
+      const hd = a.d / 2;
+      const pad = 3 * inv;
+
+      c.save();
+      c.translate(a.x, a.y);
+      c.rotate(degToRad(a.rot || 0));
+
+      c.strokeStyle = '#2563eb';
+      c.lineWidth = 1.8 * inv;
+      c.setLineDash([5 * inv, 4 * inv]);
+      c.strokeRect(-hw - pad, -hd - pad, a.w + pad * 2, a.d + pad * 2);
+      c.setLineDash([]);
+
+      for (const end of [-1, 1]) {
+        const active = state.archDrag && state.archDrag.mode === 'end' && state.archDrag.end === end;
+        c.fillStyle = active ? '#2563eb' : '#ffffff';
+        c.lineWidth = 2 * inv;
+        c.beginPath();
+        c.arc(end * hw, 0, ARCH_HANDLE_RADIUS_PX * inv, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      }
       c.restore();
     }
 
     // ---- 7d. Exterior dimensions & scale bar ---------------------------------
-    function drawHDim(c, x1, x2, y, text, fontSize = 9.5, small = false, below = false) {
-      c.strokeStyle = '#475569';
-      c.fillStyle = '#1e293b';
-      c.lineWidth = 0.9;
-      strokeLine(c, x1, y, x2, y);
+    /**
+     * CAD-style dimension line for the span p1→p2, pushed `offset` cm along the unit `normal`.
+     * The label is rotated with the line but always kept readable.
+     */
+    function drawAlignedDim(c, p1, p2, normal, offset, text, fontSize = 9.5, small = false) {
+      const a = { x: p1.x + normal.x * offset, y: p1.y + normal.y * offset };
+      const b = { x: p2.x + normal.x * offset, y: p2.y + normal.y * offset };
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 1) return;
       const tick = small ? 3.5 : 5;
-      c.beginPath();
-      c.moveTo(x1, y - tick); c.lineTo(x1, y + tick);
-      c.moveTo(x2, y - tick); c.lineTo(x2, y + tick);
-      c.moveTo(x1 - 2.5, y + 2.5); c.lineTo(x1 + 2.5, y - 2.5);
-      c.moveTo(x2 - 2.5, y + 2.5); c.lineTo(x2 + 2.5, y - 2.5);
-      c.stroke();
-      c.font = `600 ${fontSize}px ${FONT_MONO}`;
-      c.textAlign = 'center';
-      c.textBaseline = below ? 'top' : 'bottom';
-      c.fillText(text, (x1 + x2) / 2, below ? y + 4 : y - 4);
-    }
 
-    function drawVDim(c, x, y1, y2, text, fontSize = 10, rightSide = false) {
+      c.save();
       c.strokeStyle = '#475569';
       c.fillStyle = '#1e293b';
       c.lineWidth = 0.9;
-      strokeLine(c, x, y1, x, y2);
-      const tick = 5;
+      c.translate(a.x, a.y);
+      c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+
+      // In this rotated space the line runs along +x; `side` says where "outside" is
+      const side = (b.x - a.x) * normal.y - (b.y - a.y) * normal.x > 0 ? 1 : -1;
+      strokeLine(c, 0, 0, len, 0);
       c.beginPath();
-      c.moveTo(x - tick, y1); c.lineTo(x + tick, y1);
-      c.moveTo(x - tick, y2); c.lineTo(x + tick, y2);
-      c.moveTo(x - 2.5, y1 + 2.5); c.lineTo(x + 2.5, y1 - 2.5);
-      c.moveTo(x - 2.5, y2 + 2.5); c.lineTo(x + 2.5, y2 - 2.5);
+      c.moveTo(0, -tick); c.lineTo(0, tick);
+      c.moveTo(len, -tick); c.lineTo(len, tick);
+      c.moveTo(-2.5, 2.5); c.lineTo(2.5, -2.5);
+      c.moveTo(len - 2.5, 2.5); c.lineTo(len + 2.5, -2.5);
       c.stroke();
-      c.save();
-      c.translate(rightSide ? x + 8 : x - 8, (y1 + y2) / 2);
-      c.rotate(-Math.PI / 2);
+
+      // Label just outside the line; flipped when the line direction would turn it upside down
+      let angle = normalizeDeg((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI);
+      c.translate(len / 2, side * (fontSize * 0.5 + 4));
+      if (angle >= 90 && angle < 270) c.rotate(Math.PI);
       c.font = `600 ${fontSize}px ${FONT_MONO}`;
       c.textAlign = 'center';
-      c.textBaseline = rightSide ? 'top' : 'bottom';
+      c.textBaseline = 'middle';
       c.fillText(text, 0, 0);
       c.restore();
     }
 
+    /** Interior length of every room wall, plus the width of each window, drawn outside the walls. */
     function drawExteriorDimensions(c) {
-      const wt = ROOM.wallThickness;
       c.save();
+      for (const edge of geom.floorEdges) {
+        if (edge.length < 1) continue;
+        const outward = { x: -edge.inward.x, y: -edge.inward.y };
+        const big = edge.length >= 300;
+        // Walls carrying a window push their dimension line further out, past the window's own
+        const hasWindow = getElementsOnWall(edge.wall).some(el => el.presetType === 'window' && isArchVisible(el));
+        const offset = edge.wall.d + (hasWindow ? DIM_WALL_OFFSET_WITH_OPENING : DIM_WALL_OFFSET);
+        // Very short walls only have room for the bare number
+        const text = edge.length < 60 ? String(roundTo1(edge.length)) : formatLength(edge.length);
+        drawAlignedDim(c, edge.p1, edge.p2, outward, offset, text, big ? 11 : 9, !big);
+      }
 
-      // Top
-      drawHDim(c, 0, ROOM.width, -wt - 72, '4.23 m', 11.5);
-      drawHDim(c, 0, 138, -wt - 48, '~135–138 cm', 8.5, true);
-      drawHDim(c, 138, 273, -wt - 48, '135 cm (Heating)', 8.5, true);
-      drawHDim(c, 273, 423, -wt - 48, '150 cm', 8.5, true);
-      drawHDim(c, ROOM.window.x, ROOM.window.x + ROOM.window.w, -wt - 24, 'Fensterbank 165 cm (2× 73 cm)', 8, true);
-
-      // Left
-      drawVDim(c, -wt - 24, 0, 340, '340 cm', 9.5);
-      drawVDim(c, -wt - 24, 340, 440, '100 cm', 9.5);
-      drawVDim(c, -wt - 52, 0, 440, '4.40 m', 11);
-
-      // Right
-      drawVDim(c, ROOM.width + wt + 24, 0, ROOM.mainHeight, '3.94 m', 10.5, true);
-
-      // Bottom & niche
-      drawHDim(c, 0, 138, ROOM.totalHeight + wt + 36, '138 cm Niche', 9, false, true);
-      drawHDim(c, 138, 423, ROOM.mainHeight + wt + 22, '285 cm', 10, false, true);
-      drawVDim(c, ROOM.nicheWidth + wt + 14, ROOM.mainHeight, ROOM.totalHeight, '46', 8, true);
+      for (const win of state.arch) {
+        if (win.presetType !== 'window' || !isArchVisible(win)) continue;
+        const hw = win.w / 2;
+        const outward = localToWorld({ x: 0, y: 0, rot: win.rot }, 0, -1);
+        drawAlignedDim(
+          c,
+          localToWorld(win, -hw, -win.d / 2), localToWorld(win, hw, -win.d / 2),
+          outward, DIM_OPENING_OFFSET, `${win.name} ${roundTo1(win.w)} cm`, 8, true
+        );
+      }
       c.restore();
     }
 
     function drawScaleIndicator(c) {
+      const b = geom.bounds;
       c.save();
-      const x = ROOM.width - 100;
-      const y = ROOM.totalHeight + ROOM.wallThickness + 34;
+      const x = b.maxX - 100;
+      const y = b.maxY + 48;
       c.fillStyle = '#1e293b';
       c.strokeStyle = '#1e293b';
       c.lineWidth = 1;
@@ -1643,7 +2083,7 @@
       }
     }
 
-    function drawFurnitureItem(c, item, isExport = false) {
+    function drawFurnitureItem(c, item, isExport = false, alphaScale = 1) {
       const layer = getLayer(item.layerId);
       const col = state.collisions[item.id] || {};
       const hasHardCollision = col.overlap || col.radiator || col.wall;
@@ -1666,14 +2106,15 @@
         hasHardCollision,
         hasAmberWarning,
         fillColor,
-        strokeColor
+        strokeColor,
+        alphaScale
       };
 
       c.save();
       c.translate(item.x, item.y);
       c.rotate(degToRad(item.rot || 0));
 
-      let alpha = layer ? layer.opacity : 1;
+      let alpha = (layer ? layer.opacity : 1) * alphaScale;
       if (v.isStaged) alpha *= 0.72;
       c.globalAlpha = alpha;
 
@@ -1868,9 +2309,9 @@
     }
 
     /** Upright (counter-rotated) name + dimensions pill, with a subtle lock badge. */
-    function drawItemLabel(c, item, { hw, hd, hasHardCollision, isLocked }) {
+    function drawItemLabel(c, item, { hw, hd, hasHardCollision, isLocked, alphaScale }) {
       c.save();
-      c.globalAlpha = 1;
+      c.globalAlpha = alphaScale;
 
       // Nudge the label onto the widest part of irregular shapes
       let labelOffX = 0, labelOffY = 0;
@@ -1936,24 +2377,44 @@
       c.restore();
     }
 
+    /** Distance from (ox, oy) along the unit direction (dx, dy) to the nearest inner wall face, or null. */
+    function castToWall(ox, oy, dx, dy) {
+      let best = null;
+      for (const edge of geom.floorEdges) {
+        const ex = edge.p2.x - edge.p1.x;
+        const ey = edge.p2.y - edge.p1.y;
+        const denom = dx * ey - dy * ex;
+        if (Math.abs(denom) < 1e-9) continue;
+        const t = ((edge.p1.x - ox) * ey - (edge.p1.y - oy) * ex) / denom; // distance along the ray
+        const u = ((edge.p1.x - ox) * dy - (edge.p1.y - oy) * dx) / denom; // position along the edge
+        if (t >= -0.5 && u >= 0 && u <= 1 && (best === null || t < best)) best = t;
+      }
+      return best;
+    }
+
+    /** Dashed guides with cm labels from the item's bounding box to the nearest wall on each side. */
     function drawWallGuides(c, item) {
       const aabb = getItemAABB(item);
-      const midX = Math.max(10, Math.min(ROOM.width - 10, (aabb.minX + aabb.maxX) / 2));
-      const midY = Math.max(10, Math.min(ROOM.totalHeight - 10, (aabb.minY + aabb.maxY) / 2));
-
-      // The nearest right/bottom wall depends on whether the item sits in the niche
-      const rightWallX = midY > ROOM.mainHeight ? ROOM.nicheWidth : ROOM.width;
-      const bottomWallY = midX <= ROOM.nicheWidth ? ROOM.totalHeight : ROOM.mainHeight;
+      const midX = (aabb.minX + aabb.maxX) / 2;
+      const midY = (aabb.minY + aabb.maxY) / 2;
+      if (!geom.floor || !pointInPolygon({ x: midX, y: midY }, geom.floor)) return;
 
       c.save();
       c.strokeStyle = '#2563eb';
       c.lineWidth = 1;
       c.setLineDash([3, 3]);
 
-      if (aabb.minX >= 0) drawGuideSegment(c, 0, midY, aabb.minX, midY, Math.round(aabb.minX));
-      if (aabb.maxX <= rightWallX) drawGuideSegment(c, aabb.maxX, midY, rightWallX, midY, Math.round(rightWallX - aabb.maxX));
-      if (aabb.minY >= 0) drawGuideSegment(c, midX, 0, midX, aabb.minY, Math.round(aabb.minY));
-      if (aabb.maxY <= bottomWallY) drawGuideSegment(c, midX, aabb.maxY, midX, bottomWallY, Math.round(bottomWallY - aabb.maxY));
+      const rays = [
+        [aabb.minX, midY, -1, 0],
+        [aabb.maxX, midY, 1, 0],
+        [midX, aabb.minY, 0, -1],
+        [midX, aabb.maxY, 0, 1]
+      ];
+      for (const [ox, oy, dx, dy] of rays) {
+        const dist = castToWall(ox, oy, dx, dy);
+        if (dist === null || dist < 0) continue;
+        drawGuideSegment(c, ox, oy, ox + dx * dist, oy + dy * dist, Math.round(dist));
+      }
       c.restore();
     }
 
@@ -2147,31 +2608,52 @@
       commitItemChange(item);
     }
 
+    /**
+     * Magnetically aligns the item's bounding box with nearby horizontal/vertical inner wall faces.
+     * A snap that would push the item into another wall (e.g. around an inner corner) is skipped.
+     */
+    function snapItemToWalls(item) {
+      const aabb = getItemAABB(item);
+      const hitsWall = () => {
+        const polys = getItemWorldPolygons(item);
+        return polys.some(p => geom.walls.some(w => polygonsOverlap(p, w.poly, 0.5)));
+      };
+      const overlaps = (lo, hi, e1, e2) => hi > Math.min(e1, e2) && lo < Math.max(e1, e2);
+      const candidates = { x: [], y: [] };
+
+      for (const { p1, p2, inward } of geom.floorEdges) {
+        let axis = null;
+        let delta = 0;
+        if (Math.abs(p1.x - p2.x) < 0.01 && overlaps(aabb.minY, aabb.maxY, p1.y, p2.y)) {
+          axis = 'x'; // vertical wall face beside the item
+          delta = p1.x - (inward.x > 0 ? aabb.minX : aabb.maxX);
+        } else if (Math.abs(p1.y - p2.y) < 0.01 && overlaps(aabb.minX, aabb.maxX, p1.x, p2.x)) {
+          axis = 'y'; // horizontal wall face above/below the item
+          delta = p1.y - (inward.y > 0 ? aabb.minY : aabb.maxY);
+        }
+        if (axis && Math.abs(delta) < WALL_SNAP_THRESHOLD) candidates[axis].push(delta);
+      }
+
+      const wasInWall = hitsWall();
+      for (const axis of ['x', 'y']) {
+        const before = item[axis];
+        for (const delta of candidates[axis].sort((d1, d2) => Math.abs(d1) - Math.abs(d2))) {
+          item[axis] = before + delta;
+          if (wasInWall || !hitsWall()) break;
+          item[axis] = before;
+        }
+      }
+    }
+
     /** Applies grid snapping (by bounding-box corner) and then magnetic wall snapping. */
     function applySnapping(item) {
-      if (state.gridSnapSize > 0) {
-        const g = state.gridSnapSize;
+      const g = getSnapStep();
+      if (g > 0) {
         const aabbBefore = getItemAABB(item);
         item.x += (Math.round(aabbBefore.minX / g) * g - aabbBefore.minX);
         item.y += (Math.round(aabbBefore.minY / g) * g - aabbBefore.minY);
       }
-
-      if (state.wallSnap) {
-        const t = WALL_SNAP_THRESHOLD;
-        const aabb = getItemAABB(item);
-        if (Math.abs(aabb.minX) < t) item.x -= aabb.minX;
-        else if (Math.abs(ROOM.width - aabb.maxX) < t) item.x += (ROOM.width - aabb.maxX);
-        else if (aabb.maxY > ROOM.mainHeight && Math.abs(ROOM.nicheWidth - aabb.maxX) < t) {
-          item.x += (ROOM.nicheWidth - aabb.maxX);
-        }
-
-        if (Math.abs(aabb.minY) < t) item.y -= aabb.minY;
-        else if (aabb.maxX > ROOM.nicheWidth && Math.abs(ROOM.mainHeight - aabb.maxY) < t) {
-          item.y += (ROOM.mainHeight - aabb.maxY);
-        } else if (aabb.maxX <= ROOM.nicheWidth + t && Math.abs(ROOM.totalHeight - aabb.maxY) < t) {
-          item.y += (ROOM.totalHeight - aabb.maxY);
-        }
-      }
+      if (state.wallSnap) snapItemToWalls(item);
     }
 
     // ---- 8b. Gesture helpers --------------------------------------------------
@@ -2223,6 +2705,7 @@
         };
         state.draggingId = null;
         state.rotatingId = null;
+        state.archDrag = null;
         state.isPanning = false;
         return;
       }
@@ -2232,6 +2715,12 @@
       // Space+drag forces pan
       if (state.spaceDown) {
         beginPan(e, sx, sy);
+        return;
+      }
+
+      // The Architecture tab edits walls, windows & doors instead of furniture
+      if (state.activeTab === 'arch') {
+        handleArchPointerDown(e, sx, sy, roomPos);
         return;
       }
 
@@ -2292,6 +2781,13 @@
 
       const roomPos = screenToRoom(sx, sy);
 
+      // Active architecture drag (move or end handle)
+      if (state.archDrag) {
+        e.preventDefault();
+        handleArchDragMove(e, roomPos);
+        return;
+      }
+
       // Active rotation handle drag (15° steps, or 1° while holding Shift)
       if (state.rotatingId) {
         e.preventDefault();
@@ -2325,8 +2821,9 @@
       }
 
       // Hover cursor & control highlight
-      if (state.activeTab === 'planner' && e.target === canvas) {
-        updateHoverFeedback(roomPos);
+      if (isCanvasTab() && e.target === canvas) {
+        if (state.activeTab === 'arch') updateArchHoverFeedback(roomPos);
+        else updateHoverFeedback(roomPos);
       }
     }
 
@@ -2353,7 +2850,8 @@
       state.activePointers.delete(e.pointerId);
       if (state.activePointers.size < 2) state.pinchState = null;
 
-      if (state.draggingId || state.isPanning || state.rotatingId) {
+      if (state.draggingId || state.isPanning || state.rotatingId || state.archDrag) {
+        state.archDrag = null;
         state.draggingId = null;
         state.isPanning = false;
         state.rotatingId = null;
@@ -2382,13 +2880,18 @@
     };
 
     function handleKeyDown(e) {
-      if (state.activeTab !== 'planner') return;
+      if (!isCanvasTab()) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
 
       if (e.code === 'Space') {
         state.spaceDown = true;
         canvas.style.cursor = 'grab';
         e.preventDefault();
+        return;
+      }
+
+      if (state.activeTab === 'arch') {
+        handleArchKeyDown(e);
         return;
       }
 
@@ -2434,7 +2937,490 @@
     }
 
     // =========================================================================
-    // 9. MINIMAL ON-CANVAS OVERLAYS (STATUS PILL & CONTEXTUAL SELECTION PILL)
+    // 9. ARCHITECTURE PLANNER (WALLS, WINDOWS, DOORS & FIXTURES)
+    // =========================================================================
+
+    // ---- 9a. Element lifecycle -------------------------------------------------
+    /** Re-derives the room from the architecture and refreshes everything that depends on it. */
+    function commitArchChange({ refit = false } = {}) {
+      rebuildRoomGeometry();
+      if (refit) {
+        state.viewBounds = { ...geom.bounds };
+        computeTransform();
+      }
+      updateCollisions();
+      syncArchPanel();
+      refreshRawCsvTextarea();
+      render();
+    }
+
+    function addArchElement(kind) {
+      const spec = ARCH_KINDS[kind];
+      const center = screenToRoom(canvasContainer.getBoundingClientRect().width / 2, canvasContainer.getBoundingClientRect().height / 2);
+      const step = getSnapStep();
+      const item = createArchItem(kind, {
+        id: makeElementId(),
+        x: snapTo(center.x, step),
+        y: snapTo(center.y, step),
+        zIndex: state.arch.length + 1
+      });
+      state.arch.push(item);
+      // Windows, doors and fixtures start on the wall nearest to the middle of the view
+      if (!isWall(item)) snapOpeningToWall(item, item.x, item.y, Infinity);
+      state.archSelectedId = item.id;
+      commitArchChange();
+      showToast(`Added ${spec.label.toLowerCase()} — drag it into place`);
+    }
+
+    function duplicateSelectedArch() {
+      const a = getSelectedArch();
+      if (!a) return;
+      const copy = { ...a, id: makeElementId(), name: a.name, x: a.x + 20, y: a.y + 20, zIndex: state.arch.length + 1 };
+      state.arch.push(copy);
+      state.archSelectedId = copy.id;
+      commitArchChange();
+      showToast(`Duplicated "${a.name}"`);
+    }
+
+    function deleteSelectedArch() {
+      const a = getSelectedArch();
+      if (!a) return;
+      state.arch = state.arch.filter(other => other !== a);
+      state.archSelectedId = null;
+      commitArchChange();
+      showToast(`Deleted "${a.name}"`);
+    }
+
+    function rotateSelectedArch(deltaDeg) {
+      const a = getSelectedArch();
+      if (!a) return;
+      a.rot = normalizeDeg((a.rot || 0) + deltaDeg);
+      commitArchChange();
+    }
+
+    function flipSelectedDoorHinge() {
+      const a = getSelectedArch();
+      if (!a || a.presetType !== 'door') return;
+      a.chaiseSide = a.chaiseSide === 'right' ? 'left' : 'right';
+      commitArchChange();
+    }
+
+    /** Moves a window/door/fixture to the other side of its wall (doors then swing the other way). */
+    function flipSelectedArchSide() {
+      const a = getSelectedArch();
+      if (!a) return;
+      const host = isWall(a) ? null : findNearestWall(a, a.x, a.y, a.d + WALL_T);
+      a.rot = normalizeDeg((a.rot || 0) + 180);
+      if (host) {
+        // Mirror the centre across the wall's centreline
+        const [start] = host.ends;
+        const n = { x: -Math.sin(degToRad(host.item.rot || 0)), y: Math.cos(degToRad(host.item.rot || 0)) };
+        const dist = (a.x - start.x) * n.x + (a.y - start.y) * n.y;
+        a.x -= 2 * dist * n.x;
+        a.y -= 2 * dist * n.y;
+      }
+      commitArchChange();
+    }
+
+    function resetArchitecture() {
+      state.arch = createDefaultArch();
+      state.archSelectedId = null;
+      state.archDrag = null;
+      commitArchChange({ refit: true });
+      showToast('Reset walls, windows and doors to the default room');
+    }
+
+    // ---- 9b. Hit-testing --------------------------------------------------------
+    /** Finds what is under the pointer: an end handle of the selection, or an element body. */
+    function archHitTest(roomPos) {
+      const sel = getSelectedArch();
+      if (sel && isArchVisible(sel)) {
+        const reach = ARCH_HANDLE_HIT_PX / state.scale;
+        // When both handles are in reach (short elements), prefer the nearer one
+        const hits = [-1, 1]
+          .map(end => {
+            const h = localToWorld(sel, (end * sel.w) / 2, 0);
+            return { end, dist: Math.hypot(roomPos.x - h.x, roomPos.y - h.y) };
+          })
+          .filter(h => h.dist <= reach && h.dist < sel.w * 0.45 + 2)
+          .sort((h1, h2) => h1.dist - h2.dist);
+        if (hits.length) return { type: 'end', item: sel, end: hits[0].end };
+      }
+
+      // Thin elements get a little extra tap area; windows/doors/fixtures win over the wall beneath them
+      const pad = ARCH_HIT_PAD_PX / state.scale;
+      const isHit = (a) => {
+        const local = worldToLocal(a, roomPos.x, roomPos.y);
+        return Math.abs(local.x) <= a.w / 2 + pad / 2 && Math.abs(local.y) <= Math.max(a.d / 2, pad);
+      };
+      const visible = state.arch.filter(isArchVisible).reverse();
+      const item = visible.find(a => !isWall(a) && isHit(a)) || visible.find(a => isWall(a) && isHit(a));
+      return item ? { type: 'body', item } : null;
+    }
+
+    // ---- 9c. Snapping -----------------------------------------------------------
+    /** Nearest wall (from the cached geometry) to a point, within `maxDist` cm of its centreline. */
+    function findNearestWall(exclude, px, py, maxDist) {
+      let best = null;
+      for (const w of geom.walls) {
+        if (w.item === exclude) continue;
+        const [a, b] = w.ends;
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+        const along = Math.max(0, Math.min(len, (px - a.x) * u.x + (py - a.y) * u.y));
+        const dist = Math.hypot(px - (a.x + u.x * along), py - (a.y + u.y * along));
+        if (dist <= maxDist && (!best || dist < best.dist)) best = { ...w, len, u, along, dist };
+      }
+      return best;
+    }
+
+    /**
+     * Attaches a window, door or fixture to the wall nearest to (refX, refY):
+     * aligned with the wall, snapped along it, and seated correctly across it
+     * (doors fill the wall, windows sit flush with the inner face, fixtures stand against it).
+     * The element faces whichever side of the wall the reference point is on.
+     */
+    function snapOpeningToWall(item, refX, refY, maxDist = ARCH_WALL_ATTACH_DIST) {
+      const host = findNearestWall(item, refX, refY, maxDist);
+      if (!host) return false;
+
+      const { u, len } = host;
+      const [start] = host.ends;
+      const n = { x: -u.y, y: u.x };
+      const wallHd = host.item.d / 2;
+      const wallAngle = (Math.atan2(u.y, u.x) * 180) / Math.PI;
+
+      // Which side of the wall should the element face? Keep the current side inside a small dead band.
+      const signed = (refX - start.x) * n.x + (refY - start.y) * n.y;
+      let side;
+      if (Math.abs(signed) > wallHd + 6) {
+        side = Math.sign(signed);
+      } else {
+        const facing = { x: -Math.sin(degToRad(item.rot || 0)), y: Math.cos(degToRad(item.rot || 0)) };
+        const dot = facing.x * n.x + facing.y * n.y;
+        if (Math.abs(dot) > 0.9) side = Math.sign(dot);
+        else if (host.inward) side = Math.sign(host.inward.x * n.x + host.inward.y * n.y) || 1;
+        else side = 1;
+      }
+
+      // Position along the wall: snap the element's leading edge to the world grid, then keep it on the wall
+      const half = item.w / 2;
+      const step = getSnapStep();
+      let along = host.along;
+      if (step > 0) {
+        const startScalar = start.x * u.x + start.y * u.y;
+        along = snapTo(startScalar + along - half, step) - startScalar + half;
+      }
+      along = item.w >= len ? len / 2 : Math.max(half, Math.min(len - half, along));
+
+      // Position across the wall
+      let across;
+      if (item.presetType === 'door') {
+        item.d = host.item.d;
+        across = 0;
+      } else if (item.presetType === 'window') {
+        across = (wallHd - item.d / 2) * side;
+      } else {
+        across = (wallHd + item.d / 2) * side;
+      }
+
+      item.x = start.x + u.x * along + n.x * across;
+      item.y = start.y + u.y * along + n.y * across;
+      item.rot = Math.round(normalizeDeg(wallAngle + (side < 0 ? 180 : 0)) * 100) / 100;
+      if (item.rot === 360) item.rot = 0;
+      return true;
+    }
+
+    /** Other wall ends (not belonging to `excluded` walls) close enough to act as a magnet for `pt`. */
+    function findWallEndMagnet(pt, excluded) {
+      let best = null;
+      for (const w of geom.walls) {
+        if (excluded.includes(w.item)) continue;
+        for (const end of w.ends) {
+          const dist = Math.hypot(end.x - pt.x, end.y - pt.y);
+          if (dist <= ARCH_END_MAGNET && (!best || dist < best.dist)) best = { pt: end, dist };
+        }
+      }
+      return best ? best.pt : null;
+    }
+
+    /** Windows, doors and fixtures sitting on a wall; they travel with it when the wall is moved. */
+    function getElementsOnWall(wall) {
+      const [a, b] = getWallEnds(wall);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      return state.arch.filter(el => {
+        if (isWall(el)) return false;
+        const along = (el.x - a.x) * u.x + (el.y - a.y) * u.y;
+        const across = Math.abs((el.x - a.x) * -u.y + (el.y - a.y) * u.x);
+        const aligned = Math.abs(Math.sin(degToRad((el.rot || 0) - (wall.rot || 0)))) < 0.05;
+        return aligned && along >= 0 && along <= len && across <= wall.d / 2 + el.d / 2 + 2;
+      });
+    }
+
+    // ---- 9d. Dragging -----------------------------------------------------------
+    /** Ends of neighbouring walls that share the given end of `wall`; they follow it so corners stay closed. */
+    function getJoinedEnds(wall, endIndex) {
+      const pt = getWallEnds(wall)[endIndex];
+      const joined = [];
+      for (const other of state.arch) {
+        if (other === wall || !isWall(other) || !isArchVisible(other)) continue;
+        getWallEnds(other).forEach((end, idx) => {
+          if (Math.hypot(end.x - pt.x, end.y - pt.y) <= WALL_JOIN_TOL) joined.push({ wall: other, endIndex: idx });
+        });
+      }
+      return joined;
+    }
+
+    function moveWallEnd(wall, endIndex, pt) {
+      const ends = getWallEnds(wall);
+      ends[endIndex] = pt;
+      setWallFromEnds(wall, ends[0], ends[1]);
+    }
+
+    function beginArchDrag(e, hit, roomPos) {
+      const item = hit.item;
+      const drag = { id: item.id, startPointer: { ...roomPos } };
+
+      if (hit.type === 'end') {
+        const endIndex = hit.end < 0 ? 0 : 1;
+        const ends = getWallEnds(item); // also valid for non-walls: the two ends of the element's long axis
+        Object.assign(drag, {
+          mode: 'end',
+          end: hit.end,
+          endIndex,
+          fixed: ends[1 - endIndex],
+          startEnd: ends[endIndex],
+          followers: isWall(item) ? getJoinedEnds(item, endIndex) : []
+        });
+      } else if (isWall(item)) {
+        const ends = getWallEnds(item);
+        const followers = [...getJoinedEnds(item, 0).map(f => ({ ...f, source: 0 })), ...getJoinedEnds(item, 1).map(f => ({ ...f, source: 1 }))];
+        Object.assign(drag, {
+          mode: 'moveWall',
+          startEnds: ends,
+          followers,
+          riders: getElementsOnWall(item).map(el => ({ el, x: el.x, y: el.y }))
+        });
+      } else {
+        Object.assign(drag, { mode: 'move', offset: { x: roomPos.x - item.x, y: roomPos.y - item.y } });
+      }
+
+      state.archDrag = drag;
+      beginGrab(e);
+    }
+
+    /** Moves a wall. Walls joined to neighbours slide sideways only, stretching the neighbours with them. */
+    function dragWallBody(drag, wall, roomPos) {
+      const step = getSnapStep();
+      let dx = roomPos.x - drag.startPointer.x;
+      let dy = roomPos.y - drag.startPointer.y;
+
+      if (drag.followers.length) {
+        const [a, b] = drag.startEnds;
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+        const shift = snapTo(dx * n.x + dy * n.y, step);
+        dx = n.x * shift;
+        dy = n.y * shift;
+      } else {
+        dx = snapTo(dx, step);
+        dy = snapTo(dy, step);
+      }
+
+      let ends = drag.startEnds.map(p => ({ x: p.x + dx, y: p.y + dy }));
+
+      // A free wall clicks onto the end of another wall
+      if (!drag.followers.length) {
+        for (const end of ends) {
+          const magnet = findWallEndMagnet(end, [wall]);
+          if (!magnet) continue;
+          const mx = magnet.x - end.x;
+          const my = magnet.y - end.y;
+          dx += mx;
+          dy += my;
+          ends = ends.map(p => ({ x: p.x + mx, y: p.y + my }));
+          break;
+        }
+      }
+
+      setWallFromEnds(wall, ends[0], ends[1]);
+      for (const f of drag.followers) moveWallEnd(f.wall, f.endIndex, ends[f.source]);
+      for (const r of drag.riders) {
+        r.el.x = r.x + dx;
+        r.el.y = r.y + dy;
+      }
+    }
+
+    /** Drags one end handle: walls can be re-aimed and stretched, other elements only change length. */
+    function dragArchEnd(drag, item, roomPos, freeAngle) {
+      const step = getSnapStep();
+      const fixed = drag.fixed;
+
+      if (!isWall(item)) {
+        // Resize along the element's own axis, keeping the opposite end where it is
+        const axis = localToWorld({ x: 0, y: 0, rot: item.rot }, drag.end, 0);
+        const raw = (roomPos.x - fixed.x) * axis.x + (roomPos.y - fixed.y) * axis.y;
+        const length = Math.max(MIN_ARCH_LENGTH * 2, Math.min(MAX_ARCH_LENGTH, snapTo(raw, step)));
+        item.w = length;
+        item.x = fixed.x + (axis.x * length) / 2;
+        item.y = fixed.y + (axis.y * length) / 2;
+        return;
+      }
+
+      // Walls: snap the movement to the grid so existing alignments are kept ...
+      let pt = {
+        x: drag.startEnd.x + snapTo(roomPos.x - drag.startPointer.x, step),
+        y: drag.startEnd.y + snapTo(roomPos.y - drag.startPointer.y, step)
+      };
+
+      // ... prefer clicking onto another wall's end ...
+      const excluded = [item, ...drag.followers.map(f => f.wall)];
+      const magnet = findWallEndMagnet(pt, excluded);
+      if (magnet) {
+        pt = { ...magnet };
+      } else if (!freeAngle) {
+        // ... otherwise keep the wall horizontal/vertical when it is nearly so (hold Shift for free angles)
+        const angle = normalizeDeg((Math.atan2(pt.y - fixed.y, pt.x - fixed.x) * 180) / Math.PI);
+        const nearest = Math.round(angle / 90) * 90;
+        if (Math.abs(angle - nearest) <= ARCH_AXIS_LOCK_DEG) {
+          if (nearest % 180 === 0) pt.y = fixed.y;
+          else pt.x = fixed.x;
+        }
+      }
+
+      if (Math.hypot(pt.x - fixed.x, pt.y - fixed.y) < MIN_ARCH_LENGTH) return;
+      moveWallEnd(item, drag.endIndex, pt);
+      for (const f of drag.followers) moveWallEnd(f.wall, f.endIndex, pt);
+    }
+
+    function handleArchDragMove(e, roomPos) {
+      const drag = state.archDrag;
+      const item = getArch(drag.id);
+      if (!item) return;
+
+      if (drag.mode === 'end') {
+        dragArchEnd(drag, item, roomPos, e.shiftKey);
+      } else if (drag.mode === 'moveWall') {
+        dragWallBody(drag, item, roomPos);
+      } else {
+        const refX = roomPos.x - drag.offset.x;
+        const refY = roomPos.y - drag.offset.y;
+        if (!snapOpeningToWall(item, refX, refY)) {
+          const step = getSnapStep();
+          item.x = snapTo(refX, step);
+          item.y = snapTo(refY, step);
+        }
+      }
+      commitArchChange();
+    }
+
+    function handleArchPointerDown(e, sx, sy, roomPos) {
+      const hit = archHitTest(roomPos);
+      if (hit) {
+        e.preventDefault();
+        state.archSelectedId = hit.item.id;
+        beginArchDrag(e, hit, roomPos);
+      } else {
+        state.archSelectedId = null;
+        beginPan(e, sx, sy);
+      }
+      syncArchPanel();
+      render();
+    }
+
+    function updateArchHoverFeedback(roomPos) {
+      if (state.spaceDown) {
+        canvas.style.cursor = 'grab';
+        return;
+      }
+      const hit = archHitTest(roomPos);
+      canvas.style.cursor = hit ? (hit.type === 'end' ? 'crosshair' : 'grab') : 'move';
+    }
+
+    function handleArchKeyDown(e) {
+      if (e.key === 'Escape') {
+        state.archSelectedId = null;
+        syncArchPanel();
+        render();
+        return;
+      }
+      const a = getSelectedArch();
+      if (!a) return;
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        deleteSelectedArch();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        rotateSelectedArch(e.shiftKey ? ROTATE_SNAP_DEG : 90);
+      } else if (NUDGE_KEYS[e.key]) {
+        e.preventDefault();
+        const [axis, direction] = NUDGE_KEYS[e.key];
+        a[axis] += direction * (e.shiftKey ? 5 : 1);
+        commitArchChange();
+      }
+    }
+
+    // ---- 9e. Property panel -----------------------------------------------------
+    // Numeric panel inputs: [input id, item field, minimum, maximum]
+    const ARCH_PANEL_FIELDS = [
+      ['archW', 'w', MIN_ARCH_LENGTH, MAX_ARCH_LENGTH],
+      ['archD', 'd', MIN_ARCH_DEPTH, MAX_ARCH_DEPTH],
+      ['archX', 'x', -Infinity, Infinity],
+      ['archY', 'y', -Infinity, Infinity],
+      ['archRot', 'rot', -Infinity, Infinity]
+    ];
+
+    /** Shows the selected element's properties (inputs being typed in are left alone). */
+    function syncArchPanel() {
+      const a = getSelectedArch();
+      $('archHint').classList.toggle('hidden', Boolean(a));
+      $('archFields').classList.toggle('hidden', !a);
+      if (!a) return;
+
+      const setValue = (id, value) => {
+        const el = $(id);
+        if (document.activeElement !== el) el.value = value;
+      };
+      $('archKindBadge').textContent = (ARCH_KINDS[a.presetType] || ARCH_KINDS.wall).label;
+      setValue('archName', a.name);
+      for (const [id, field] of ARCH_PANEL_FIELDS) setValue(id, roundTo1(a[field] || 0));
+      $('archHingeBtn').classList.toggle('hidden', a.presetType !== 'door');
+      $('archFlipBtn').classList.toggle('hidden', isWall(a));
+    }
+
+    function bindArchPanelEvents() {
+      $('archName').addEventListener('input', (e) => {
+        const a = getSelectedArch();
+        if (!a) return;
+        a.name = e.target.value || (ARCH_KINDS[a.presetType] || ARCH_KINDS.wall).label;
+        commitArchChange();
+      });
+
+      for (const [id, field, min, max] of ARCH_PANEL_FIELDS) {
+        $(id).addEventListener('input', (e) => {
+          const a = getSelectedArch();
+          const v = parseFloat(e.target.value);
+          if (!a || !isFinite(v) || v < min) return;
+          a[field] = field === 'rot' ? normalizeDeg(v) : Math.min(max, v);
+          commitArchChange();
+        });
+      }
+
+      document.querySelectorAll('[data-arch-add]').forEach(btn => {
+        btn.addEventListener('click', () => addArchElement(btn.dataset.archAdd));
+      });
+      $('archRotateBtn').addEventListener('click', () => rotateSelectedArch(90));
+      $('archHingeBtn').addEventListener('click', flipSelectedDoorHinge);
+      $('archFlipBtn').addEventListener('click', flipSelectedArchSide);
+      $('archDupBtn').addEventListener('click', duplicateSelectedArch);
+      $('archDelBtn').addEventListener('click', deleteSelectedArch);
+      $('archResetBtn').addEventListener('click', resetArchitecture);
+    }
+
+    // =========================================================================
+    // 10. ON-CANVAS OVERLAYS (STATUS PILL & CONTEXTUAL SELECTION PILL)
     // =========================================================================
     const STATUS_STYLES = {
       free: { dot: 'bg-blue-500', text: 'text-blue-700' },
@@ -2469,7 +3455,7 @@
     function updateSelectionPill() {
       const pill = $('selectedContextPill');
       const sel = getSelectedItem();
-      if (!sel || !isItemEffectivelyVisible(sel)) {
+      if (state.activeTab === 'arch' || !sel || !isItemEffectivelyVisible(sel)) {
         pill.classList.add('hidden');
         return;
       }
@@ -2479,9 +3465,17 @@
       $('ctxFlipChaiseBtn').classList.toggle('hidden', sel.shape !== 'lshape');
     }
 
+    /** The add-element toolbar and property panel only exist in the Architecture tab. */
+    function updateArchOverlays() {
+      const archMode = state.activeTab === 'arch';
+      $('archToolbar').classList.toggle('hidden', !archMode);
+      $('archPanel').classList.toggle('hidden', !archMode);
+    }
+
     function updateCanvasOverlays() {
       updateStatusPill();
       updateSelectionPill();
+      updateArchOverlays();
     }
 
     function showStatusDetails() {
@@ -2507,14 +3501,16 @@
     }
 
     // =========================================================================
-    // 10. 3-TAB NAVIGATION SWITCHER
+    // 11. 4-TAB NAVIGATION SWITCHER
     // =========================================================================
+    // The Room Planner and Architecture tabs share one canvas view
     const TABS = {
       planner: { btnId: 'navTabPlanner', viewId: 'viewRoomPlanner' },
+      arch: { btnId: 'navTabArch', viewId: 'viewRoomPlanner' },
       csv: { btnId: 'navTabCsv', viewId: 'viewCsvEditor' },
       settings: { btnId: 'navTabSettings', viewId: 'viewSettings' }
     };
-    const TAB_BTN_BASE = 'flex-1 md:flex-initial px-3 sm:px-4 py-1 rounded-lg text-xs font-semibold transition';
+    const TAB_BTN_BASE = 'flex-1 md:flex-initial px-2 sm:px-4 py-1 rounded-lg text-xs font-semibold transition';
     const TAB_BTN_LAYOUT = 'flex items-center justify-center gap-1.5';
     const TAB_BTN_ACTIVE = `${TAB_BTN_BASE} bg-slate-900 text-white shadow-sm ${TAB_BTN_LAYOUT}`;
     const TAB_BTN_INACTIVE = `${TAB_BTN_BASE} text-slate-600 hover:text-slate-900 ${TAB_BTN_LAYOUT}`;
@@ -2522,14 +3518,16 @@
     function switchMainTab(tab, highlightCardId = null) {
       state.activeTab = tab;
 
+      const activeViewId = TABS[tab].viewId;
       for (const [key, { btnId, viewId }] of Object.entries(TABS)) {
-        const active = key === tab;
-        $(viewId).classList.toggle('hidden', !active);
-        $(btnId).className = active ? TAB_BTN_ACTIVE : TAB_BTN_INACTIVE;
+        $(viewId).classList.toggle('hidden', viewId !== activeViewId);
+        $(btnId).className = key === tab ? TAB_BTN_ACTIVE : TAB_BTN_INACTIVE;
       }
 
-      if (tab === 'planner') {
+      if (isCanvasTab()) {
+        state.hoverControl = null;
         updateCollisions();
+        syncArchPanel();
         resizeCanvas();
       } else if (tab === 'csv') {
         renderCsvCards(highlightCardId);
@@ -2545,10 +3543,10 @@
     }
 
     // =========================================================================
-    // 11. TAB 2: MOBILE-FRIENDLY CSV EDITOR & RFC 4180 PARSER
+    // 12. EDITOR TAB: MOBILE-FRIENDLY ELEMENT CARDS & RFC 4180 CSV
     // =========================================================================
 
-    // ---- 11a. CSV serialization -----------------------------------------------
+    // ---- 12a. CSV serialization -----------------------------------------------
     function csvEscape(val) {
       const s = val === null || val === undefined ? '' : String(val);
       if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
@@ -2579,9 +3577,10 @@
       ];
     }
 
+    /** Furniture rows first, then the architecture rows (layerId "architecture"). */
     function buildCsvString() {
       const lines = [CSV_HEADERS.join(',')];
-      for (const it of state.items) {
+      for (const it of [...state.items, ...state.arch]) {
         lines.push(itemToCsvRow(it).map(csvEscape).join(','));
       }
       return lines.join('\r\n');
@@ -2605,7 +3604,7 @@
       updateItemCountBadges();
     }
 
-    // ---- 11b. Element cards ---------------------------------------------------
+    // ---- 12b. Element cards ---------------------------------------------------
     const CARD_LABEL_CLASS = 'block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1';
     const CARD_FOCUS_RING = 'focus:outline-none focus:ring-2 focus:ring-slate-400';
     const CARD_NUMBER_CLASS = 'w-full text-xs font-mono-tech font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2';
@@ -2871,8 +3870,8 @@
       const newItem = createItem({
         id: makeElementId(),
         name: `New Element ${state.items.length + 1}`,
-        x: Math.round(ROOM.width / 2),
-        y: Math.round(ROOM.mainHeight / 2),
+        x: Math.round(getRoomCenter().x),
+        y: Math.round(getRoomCenter().y),
         zIndex: getNextZIndex('furniture'),
         mainD: 33,
         chaiseW: 30
@@ -2885,7 +3884,7 @@
       showToast(`Added "${newItem.name}"`);
     }
 
-    // ---- 11c. CSV export & import ---------------------------------------------
+    // ---- 12c. CSV export & import ---------------------------------------------
     function exportElementsCSV() {
       try {
         const csvText = buildCsvString();
@@ -2946,8 +3945,40 @@
       state.layers.unshift(createLayer(layerId, layerId.charAt(0).toUpperCase() + layerId.slice(1)));
     }
 
+    function uniqueCsvId(rawId, rowNumber, existingIds) {
+      let id = rawId || ('csv_' + Date.now() + '_' + rowNumber);
+      if (existingIds.has(id)) id = id + '_' + Date.now() + '_' + rowNumber;
+      existingIds.add(id);
+      return id;
+    }
+
+    /** Builds a wall/window/door/fixture from a CSV row whose layerId is "architecture". */
+    function csvRowToArch(get, rowNumber, id) {
+      const num = (column) => parseFloat(get(column));
+      const inRange = (raw, min, max, fallback) => (isFinite(raw) && raw >= min ? Math.min(max, raw) : fallback);
+      const kind = Object.prototype.hasOwnProperty.call(ARCH_KINDS, get('presetType')) ? get('presetType') : 'wall';
+      const spec = ARCH_KINDS[kind];
+      const center = getRoomCenter();
+      const rawX = num('x');
+      const rawY = num('y');
+      const rawRot = num('rot');
+
+      return createArchItem(kind, {
+        id,
+        name: get('name') || spec.name,
+        w: inRange(num('w'), MIN_ARCH_LENGTH, MAX_ARCH_LENGTH, spec.w),
+        d: inRange(num('d'), MIN_ARCH_DEPTH, MAX_ARCH_DEPTH, spec.d),
+        x: isFinite(rawX) ? rawX : center.x,
+        y: isFinite(rawY) ? rawY : center.y,
+        rot: isFinite(rawRot) ? normalizeDeg(rawRot) : 0,
+        zIndex: parseInt(get('zIndex'), 10) || rowNumber,
+        visible: parseBool(get('visible'), true),
+        chaiseSide: get('chaiseSide') === 'right' ? 'right' : 'left'
+      });
+    }
+
     /** Builds a sanitized item from one CSV data row; `get(column)` returns the trimmed cell text. */
-    function csvRowToItem(get, rowNumber, existingIds) {
+    function csvRowToItem(get, rowNumber, id) {
       const num = (column) => parseFloat(get(column));
       const sizeOr = (raw, fallback) => (isFinite(raw) && raw >= MIN_ITEM_SIZE ? Math.min(MAX_ITEM_SIZE, raw) : fallback);
       const partOr = (raw, fallback) => (isFinite(raw) && raw >= MIN_LSHAPE_PART ? raw : fallback);
@@ -2965,10 +3996,6 @@
       const layerId = get('layerId') || 'furniture';
       ensureLayerExists(layerId);
 
-      let id = get('id') || ('csv_' + Date.now() + '_' + rowNumber);
-      if (existingIds.has(id)) id = id + '_' + Date.now() + '_' + rowNumber;
-      existingIds.add(id);
-
       const rawColor = get('color');
 
       return createItem({
@@ -2977,8 +4004,8 @@
         shape,
         w,
         d,
-        x: isFinite(rawX) ? rawX : ROOM.width / 2,
-        y: isFinite(rawY) ? rawY : ROOM.mainHeight / 2,
+        x: isFinite(rawX) ? rawX : getRoomCenter().x,
+        y: isFinite(rawY) ? rawY : getRoomCenter().y,
         rot: isFinite(rawRot) ? normalizeDeg(rawRot) : 0,
         color: /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#dbeafe',
         layerId,
@@ -3006,7 +4033,8 @@
         const mode = modeEl ? modeEl.value : 'replace';
 
         const imported = [];
-        const existingIds = new Set(mode === 'append' ? state.items.map(i => i.id) : []);
+        const importedArch = [];
+        const existingIds = new Set(mode === 'append' ? [...state.items, ...state.arch].map(i => i.id) : []);
 
         for (let r = 1; r < rows.length; r++) {
           const cells = rows[r];
@@ -3014,28 +4042,45 @@
             const idx = header.indexOf(column.toLowerCase());
             return idx >= 0 && idx < cells.length ? cells[idx].trim() : '';
           };
-          const item = csvRowToItem(get, r, existingIds);
-          clampItemToWorkspace(item);
-          imported.push(item);
+          const id = uniqueCsvId(get('id'), r, existingIds);
+          if (get('layerId').toLowerCase() === ARCH_LAYER_ID) {
+            importedArch.push(csvRowToArch(get, r, id));
+          } else {
+            imported.push(csvRowToItem(get, r, id));
+          }
         }
 
-        if (imported.length === 0) {
+        if (imported.length === 0 && importedArch.length === 0) {
           showToast('No valid elements found in CSV');
           return;
         }
 
+        // Each half of the file only touches its own half of the plan, so furniture-only
+        // CSV files (the original format) keep the current room.
+        if (importedArch.length) {
+          state.arch = mode === 'replace' ? importedArch : [...state.arch, ...importedArch];
+          state.archSelectedId = null;
+          rebuildRoomGeometry();
+          state.viewBounds = { ...geom.bounds };
+          computeTransform();
+        }
+        imported.forEach(clampItemToWorkspace);
         if (mode === 'replace') {
-          state.items = imported;
-          state.selectedId = null;
-        } else {
+          if (imported.length) {
+            state.items = imported;
+            state.selectedId = null;
+          }
+        } else if (imported.length) {
           state.items.push(...imported);
           state.selectedId = imported[imported.length - 1].id;
         }
 
         updateCollisions();
         syncAllUI();
-        if (state.activeTab === 'planner') render();
-        showToast(`Loaded ${imported.length} element${plural(imported.length)} (${mode === 'replace' ? 'Replaced' : 'Appended'})`);
+        syncArchPanel();
+        if (isCanvasTab()) render();
+        const roomNote = importedArch.length ? ` + ${importedArch.length} room part${plural(importedArch.length)}` : '';
+        showToast(`Loaded ${imported.length} element${plural(imported.length)}${roomNote} (${mode === 'replace' ? 'Replaced' : 'Appended'})`);
       } catch (_) {
         showToast('Failed to parse CSV');
       }
@@ -3069,10 +4114,10 @@
     }
 
     // =========================================================================
-    // 12. TAB 3: SETTINGS (SNAPPING, RULES, OVERLAYS, LAYERS, SHAPES, SLOTS)
+    // 13. SETTINGS TAB (SNAPPING, RULES, OVERLAYS, LAYERS, SHAPES, SLOTS)
     // =========================================================================
 
-    // ---- 12a. Toggles & segmented controls ------------------------------------
+    // ---- 13a. Toggles & segmented controls ------------------------------------
     // Checkbox settings: [element id, state key, whether a change affects collisions]
     const SETTING_TOGGLES = [
       ['setWallSnap', 'wallSnap', false],
@@ -3092,10 +4137,11 @@
       return `${padding} rounded-md text-xs font-semibold transition ${active ? activeClasses : SEGMENT_INACTIVE}`;
     }
 
+    const parseGridSnap = (value) => (value === 'auto' ? 'auto' : parseInt(value, 10));
+
     function syncSettingsUI() {
       document.querySelectorAll('[data-grid-snap]').forEach(btn => {
-        const active = state.gridSnapSize === parseInt(btn.dataset.gridSnap, 10);
-        btn.className = segmentClass('px-2.5 py-1', active);
+        btn.className = segmentClass('px-2.5 py-1', state.gridSnapSize === parseGridSnap(btn.dataset.gridSnap));
       });
 
       document.querySelectorAll('[data-overlap-mode]').forEach(btn => {
@@ -3104,16 +4150,12 @@
         btn.className = segmentClass('px-3 py-1', active, `shadow-sm ${isAllow ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'}`);
       });
 
-      document.querySelectorAll('[data-door-hinge]').forEach(btn => {
-        btn.className = segmentClass('px-3 py-1', state.doorHinge === btn.dataset.doorHinge);
-      });
-
       for (const [id, key] of SETTING_TOGGLES) {
         $(id).checked = state[key];
       }
     }
 
-    // ---- 12b. Layers manager --------------------------------------------------
+    // ---- 13b. Layers manager --------------------------------------------------
     const LAYER_SWATCH_STYLES = {
       dashed: 'border-dashed border-slate-500 bg-purple-100',
       rug: 'border-amber-500 bg-amber-100'
@@ -3210,7 +4252,7 @@
       showToast(`Created layer "${name}"`);
     }
 
-    // ---- 12c. Custom shapes & quick presets -----------------------------------
+    // ---- 13c. Custom shapes & quick presets -----------------------------------
     function addItemToRoom(cfg) {
       const targetLayer = getLayer(cfg.layerId);
       const w = Number(cfg.w) || 80;
@@ -3221,8 +4263,8 @@
         shape: cfg.shape || 'rect',
         w,
         d,
-        x: ROOM.width / 2,
-        y: ROOM.mainHeight / 2,
+        x: getRoomCenter().x,
+        y: getRoomCenter().y,
         color: cfg.color || '#dbeafe',
         layerId: targetLayer.id,
         zIndex: getNextZIndex(targetLayer.id),
@@ -3274,7 +4316,7 @@
       $('addName').value = '';
     }
 
-    // ---- 12d. Layout slots, reset & PNG export --------------------------------
+    // ---- 13d. Layout slots, reset & PNG export --------------------------------
     function readLayoutSlot(slot) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_PREFIX + slot);
@@ -3289,11 +4331,11 @@
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         localStorage.setItem(STORAGE_KEY_PREFIX + slot, JSON.stringify({
           savedAt: timeStr,
-          doorHinge: state.doorHinge,
           allowOverlapGlobal: state.allowOverlapGlobal,
           crossLayerCollision: state.crossLayerCollision,
           layers: state.layers,
-          items: state.items
+          items: state.items,
+          arch: state.arch
         }));
         renderLayoutSlots();
         showToast(`Saved layout to Slot ${slot}`);
@@ -3311,10 +4353,15 @@
 
         state.items = parsed.items;
         if (Array.isArray(parsed.layers) && parsed.layers.length) state.layers = parsed.layers;
-        state.doorHinge = parsed.doorHinge === 'right' ? 'right' : 'left';
+        // Slots saved before the Architecture tab existed only know the door hinge side
+        state.arch = Array.isArray(parsed.arch) && parsed.arch.length ? parsed.arch : createDefaultArch(parsed.doorHinge);
         state.allowOverlapGlobal = Boolean(parsed.allowOverlapGlobal);
         state.crossLayerCollision = Boolean(parsed.crossLayerCollision);
         state.selectedId = null;
+        state.archSelectedId = null;
+        rebuildRoomGeometry();
+        state.viewBounds = { ...geom.bounds };
+        computeTransform();
         updateCollisions();
         syncAllUI();
         showToast(`Loaded Slot ${slot}`);
@@ -3349,28 +4396,31 @@
     function resetToDefaultLayout() {
       state.layers = createDefaultLayers();
       state.items = createDefaultItems();
+      state.arch = createDefaultArch();
       state.selectedId = null;
-      state.doorHinge = 'left';
+      state.archSelectedId = null;
+      rebuildRoomGeometry();
       state.allowOverlapGlobal = false;
       state.crossLayerCollision = false;
       fitRoomView();
       updateCollisions();
       syncAllUI();
-      showToast('Reset to default 8-element layout');
+      showToast('Reset to default room and 8-element layout');
     }
 
     function exportPNG() {
       try {
-        const totalW = ROOM.width + EXPORT_PAD.left + EXPORT_PAD.right;
-        const totalH = ROOM.totalHeight + EXPORT_PAD.top + EXPORT_PAD.bottom;
+        const b = geom.bounds;
+        const totalW = (b.maxX - b.minX) + EXPORT_PAD.left + EXPORT_PAD.right;
+        const totalH = (b.maxY - b.minY) + EXPORT_PAD.top + EXPORT_PAD.bottom;
         const offCanvas = document.createElement('canvas');
         offCanvas.width = Math.round(totalW * EXPORT_SCALE);
         offCanvas.height = Math.round(totalH * EXPORT_SCALE);
         render({
           target: offCanvas.getContext('2d'),
           scale: EXPORT_SCALE,
-          originX: EXPORT_PAD.left * EXPORT_SCALE,
-          originY: EXPORT_PAD.top * EXPORT_SCALE,
+          originX: (EXPORT_PAD.left - b.minX) * EXPORT_SCALE,
+          originY: (EXPORT_PAD.top - b.minY) * EXPORT_SCALE,
           isExport: true
         });
         const link = document.createElement('a');
@@ -3383,11 +4433,12 @@
       }
     }
 
-    // ---- 12e. Cross-tab UI sync -----------------------------------------------
+    // ---- 13e. Cross-tab UI sync -----------------------------------------------
     function syncAllUI() {
       $('navCsvCount').textContent = state.items.length;
       updateCanvasOverlays();
       syncSettingsUI();
+      syncZoomUI();
       renderLayersList();
       if (state.activeTab === 'csv') {
         renderCsvCards();
@@ -3396,7 +4447,7 @@
     }
 
     // =========================================================================
-    // 13. EVENT BINDINGS
+    // 14. EVENT BINDINGS
     // =========================================================================
     function bindEvents() {
       const onClick = (id, handler) => $(id).addEventListener('click', handler);
@@ -3415,6 +4466,9 @@
       onClick('statusPillBtn', showStatusDetails);
       onClick('ctxFlipChaiseBtn', flipSelectedChaise);
       onClick('ctxEditBtn', () => switchMainTab('csv', state.selectedId));
+
+      // Architecture tab toolbar & property panel
+      bindArchPanelEvents();
 
       // Tab navigation
       for (const [tab, { btnId }] of Object.entries(TABS)) {
@@ -3441,20 +4495,14 @@
       // Settings: segmented controls
       document.querySelectorAll('[data-grid-snap]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.gridSnapSize = parseInt(btn.dataset.gridSnap, 10);
+          state.gridSnapSize = parseGridSnap(btn.dataset.gridSnap);
           syncSettingsUI();
+          syncZoomUI();
         });
       });
       document.querySelectorAll('[data-overlap-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.allowOverlapGlobal = btn.dataset.overlapMode === 'allow';
-          syncSettingsUI();
-          updateCollisions();
-        });
-      });
-      document.querySelectorAll('[data-door-hinge]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.doorHinge = btn.dataset.doorHinge;
           syncSettingsUI();
           updateCollisions();
         });
@@ -3476,12 +4524,15 @@
     }
 
     // =========================================================================
-    // 14. INITIALIZATION
+    // 15. INITIALIZATION
     // =========================================================================
     bindEvents();
     window.addEventListener('DOMContentLoaded', () => {
       renderQuickPresets();
+      rebuildRoomGeometry();
+      state.viewBounds = { ...geom.bounds };
       updateCollisions();
+      syncArchPanel();
       syncAllUI();
       renderLayoutSlots();
       resizeCanvas();
